@@ -267,7 +267,7 @@ async function boot() {
       if (s) { metrics = s.metrics; you = s.you; } }, 100);
     setInterval(buildTiles, 1000);
   } else {
-    $("phoneurl").textContent = "Phone driving needs the laptop server (start_playground.bat)";
+    $("phoneurl").textContent = "Laptop demo only"; $("phoneurl").style.fontSize = "16px";
     loadReplay(plan);
   }
   buildPlans(); buildBars(); buildTiles();
@@ -349,9 +349,9 @@ function draw() {
     cx.fillText(`Crossroad ${i+1}`, bx, by - 22);
   });
   // vehicles: glide between snapshots so motion looks smooth, never smaller than a few pixels
-  const al = live ? Math.min(1, (performance.now() - snapAt) / snapGap) : 1;
+  const al = live ? Math.min(1, (performance.now() - snapAt) / snapGap) : (running ? Math.min(1, rAcc / .5) : 1);
   for (const v of snap.v) {
-    let [x, y, ang, k, stopped, id] = v; const p = live && id ? prevIdx.get(id) : null;
+    let [x, y, ang, k, stopped, id] = v; const p = id ? prevIdx.get(id) : null;
     if (p) { x = p[0] + (x - p[0]) * al; y = p[1] + (y - p[1]) * al; let d = ang - p[2]; if (d > 180) d -= 360; if (d < -180) d += 360; ang = p[2] + d * al; }
     const [L0, W0] = SIZE[k] || SIZE.c, L = Math.max(L0 * cam.s, k === "b" ? 16 : k === "m" ? 5 : 8), Wd = Math.max(W0 * cam.s, k === "m" ? 3 : 4.5), rad = ang * Math.PI / 180;
     const [a, b] = W2S(x - Math.sin(rad) * L0 / 2, y - Math.cos(rad) * L0 / 2);
@@ -364,7 +364,7 @@ function draw() {
       cx.font = `800 ${Math.max(13, 3 * cam.s)}px Inter`; cx.fillStyle = "#ff4fd8"; cx.textAlign = "center"; cx.fillText("YOU", a, b - Math.max(18, 6 * cam.s)); }
   }
   for (const pp of snap.p) {
-    let [x, y, w, id] = pp; const q = live && id ? prevPIdx.get(id) : null;
+    let [x, y, w, id] = pp; const q = id ? prevPIdx.get(id) : null;
     if (q) { x = q[0] + (x - q[0]) * al; y = q[1] + (y - q[1]) * al; }
     const [a, b] = W2S(x, y); cx.beginPath(); cx.arc(a, b, Math.max(3.5, .5 * cam.s), 0, 7); cx.fillStyle = w ? "#ffc53d" : "#3ee07a"; cx.fill();
     cx.lineWidth = 1; cx.strokeStyle = "#0b0e14"; cx.stroke();
@@ -379,7 +379,12 @@ function frame(now) {
   const dt = (now - lastT)/1000; lastT = now;
   if (!live) {
     const R = window.REPLAY?.[plan];
-    if (R) { if (running) { rAcc += dt*speed; while (rAcc >= .5) { rAcc -= .5; rIdx = (rIdx+1) % R.length; } } snap = R[rIdx]; }
+    if (R) {
+      if (running) { rAcc += dt*speed; while (rAcc >= .5) { rAcc -= .5; rIdx = (rIdx+1) % R.length; } }
+      if (snap !== R[rIdx]) { prevSnap = rIdx ? R[rIdx-1] : null; snap = R[rIdx];
+        prevIdx = new Map((prevSnap?.v || []).map(v => [v[5], v])); prevPIdx = new Map((prevSnap?.p || []).map(p => [p[3], p])); }
+      snapAt = 0; snapGap = 1;   // replay: blend by how far we are into this half-second
+    }
   }
   draw(); requestAnimationFrame(frame);
 }
