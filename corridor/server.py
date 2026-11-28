@@ -57,7 +57,7 @@ sim = None
 # Put your key in an environment variable (never in the code or on GitHub):
 #   Windows:  set OPENAI_API_KEY=sk-...   then   python server.py
 # Without a key, the page falls back to a built-in explanation.
-PLAN_NAMES = {"today": "Today's lights (fixed timer)", "responsive": "Lights that look (sensors)", "ai": "Computer-planned lights (searched timings)"}
+PLAN_NAMES = {"today": "Current lighting system (fixed timer)", "responsive": "Sensor lights (detectors stretch greens)", "ai": "Lumos lights (computer-tested green wave)"}
 HISTORY = []          # last few metric snapshots, so the analyst can see trends
 def explain(plan, level, metrics, crossroads=None, question=None):
     key = os.environ.get("OPENAI_API_KEY")
@@ -67,7 +67,7 @@ def explain(plan, level, metrics, crossroads=None, question=None):
     HISTORY.append({"minutes": metrics.get("minutes"), "avg_delay_s": metrics.get("avg_delay_s"), "max_queue_m": metrics.get("max_queue_m"),
                     "avg_speed_kmh": metrics.get("avg_speed_kmh")}); del HISTORY[:-6]
     system = ("You are a friendly Bangkok traffic engineer narrating a live SUMO simulation of 4 crossroads on Phaya Thai Road "
-              "to hackathon judges and children. Plain words, no jargon, short sentences, always quote numbers. "
+              "to hackathon judges and children. The screen shows crossroads 1 and 2. Plain words, no jargon, short sentences, always quote numbers. "
               "Traffic volumes come from Bangkok City Hall (BMA) counts; motorbikes and pedestrian numbers are estimates.")
     ctx = {"plan_running": PLAN_NAMES.get(plan, plan), "time_of_day": {"am": "7-9 am rush", "day": "daytime", "pm": "5-7 pm rush"}.get(level, level),
            "live_scores_so_far": metrics, "recent_trend": HISTORY, "each_crossroad_right_now": crossroads,

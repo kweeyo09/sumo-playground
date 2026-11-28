@@ -169,19 +169,22 @@ class Engine:
                 "minutes": round(mins, 1)}
 
     # ---------------- snapshot for the web map ----------------
+    VIEW_X = (110, 790)       # only send what's on screen (crossroads 1 and 2) to keep the web page fast
+
     def snapshot(self):
-        c = self.c
+        c = self.c; x0, x1 = self.VIEW_X
         vs = []
         for v in c.vehicle.getIDList():
             x, y = c.vehicle.getPosition(v)
+            if not (x0 <= x <= x1): continue
             k = "y" if v.startswith("you") else ("b" if "_bus" in v else c.vehicle.getTypeID(v)[0])
-            vs.append([round(x, 1), round(y, 1), round(c.vehicle.getAngle(v)), k, 1 if c.vehicle.getSpeed(v) < 0.5 else 0])
+            vs.append([round(x, 1), round(y, 1), round(c.vehicle.getAngle(v)), k, 1 if c.vehicle.getSpeed(v) < 0.5 else 0, v])
         ps = []
         for p in c.person.getIDList():
             x, y = c.person.getPosition(p)
-            ps.append([round(x, 1), round(y, 1), 1 if c.person.getWaitingTime(p) > 0 else 0])
+            if x0 <= x <= x1: ps.append([round(x, 1), round(y, 1), 1 if c.person.getWaitingTime(p) > 0 else 0, p])
         lights = {}
-        for tl in TLS:
+        for tl in ("J1", "J2"):
             s = c.trafficlight.getRedYellowGreenState(tl)
             main = s[4:9]; side = s[0:4]
             col = lambda z: "g" if "G" in z or "g" in z else ("y" if "y" in z else "r")
