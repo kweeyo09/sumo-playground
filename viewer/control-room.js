@@ -35,7 +35,11 @@
   const numeric = (v, unit="", digits=1) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? `${Number(v).toFixed(digits)}${unit}` : "—";
   const count = (v) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Math.round(Number(v)).toLocaleString() : "—";
 
+  // On the public website (GitHub Pages) there is no SUMO engine to talk to: say so in plain words.
+  const HOSTED = /github\.io$/.test(location.hostname) || location.protocol === "file:";
+  const HOSTED_MSG = "This is the online copy, so live SUMO isn't running here. Run start_playground.bat on the laptop for live mode, or open the recorded Traffic Light Playground.";
   function setOffline(error) {
+    if (HOSTED) error = HOSTED_MSG;
     connected = false;
     els.status.classList.remove("connected");
     els.status.innerHTML = "<i></i><b>ENGINE OFFLINE</b>";
@@ -417,5 +421,8 @@
   window.SafeCrossControl={postDrive, getState:()=>lastState};
   loadPhoneAddress();
   poll();
-  setInterval(poll,500);
+  if (HOSTED) {
+    const a = document.createElement("a"); a.href = "../corridor/web/index.html"; a.textContent = "Open the recorded Traffic Light Playground →";
+    a.style.cssText = "display:inline-block;margin-top:8px;color:#4da3ff;font-weight:700"; els.hint.after(a);
+  } else setInterval(poll,500);
 })();
