@@ -254,7 +254,12 @@ function loadReplay(p) {
   const s = document.createElement("script"); s.src = `data/replay_${p}.js`; s.onload = () => { rIdx = 0; buildTiles(); }; document.body.appendChild(s);
 }
 async function boot() {
-  const st = location.protocol.startsWith("http") ? await api("/api/state") : null;
+  let st = location.protocol.startsWith("http") ? await api("/api/state") : null;
+  for (let i = 0; i < 40 && st && st.mode === "starting"; i++) {      // server is up, SUMO still warming up
+    $("mode").textContent = st.error ? "SUMO FAILED · SEE BLACK WINDOW" : "STARTING SUMO…";
+    if (st.error) break;
+    await new Promise(r => setTimeout(r, 1000)); st = await api("/api/state");
+  }
   if (st && st.snap) {
     live = true; $("mode").className = "badge live"; $("mode").textContent = "LIVE · SUMO RUNNING";
     plan = st.plan; level = st.level; running = st.running; $("play").textContent = running ? "⏸ Pause" : "▶ Start";

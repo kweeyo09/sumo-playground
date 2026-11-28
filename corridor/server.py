@@ -100,6 +100,8 @@ class H(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        if sim is None and u.path.startswith("/api/"):
+            return self.send_json({"mode": "starting", "snap": None, "error": START_ERROR})
         if u.path == "/api/state": return self.send_json(sim.state())
         if u.path == "/api/explain":
             st = sim.state()
@@ -129,8 +131,16 @@ class H(SimpleHTTPRequestHandler):
             return self.send_json({"you": st, "running": sim.running})
         return super().do_GET()
 
+START_ERROR = None
+def boot_sim():
+    global sim, START_ERROR
+    try:
+        sim = Sim(); print("  SUMO is running. Refresh the page if it still says RECORDED.")
+    except BaseException as e:
+        START_ERROR = repr(e); print("\n  SUMO FAILED TO START:", e, "\n  Fix: python -m pip install eclipse-sumo traci\n")
+
 if __name__ == "__main__":
-    sim = Sim()
+    threading.Thread(target=boot_sim, daemon=True).start()     # web page is reachable straight away; SUMO warms up behind it
     print(f"\n  Traffic Light Playground running.\n  Laptop:  http://localhost:{PORT}\n  Phone:   http://{lan_ip()}:{PORT}/phone   (same Wi-Fi, or scan the QR code on the laptop screen)")
     print("  If Windows asks about the firewall, click Allow.")
     print("  AI explanations:", "ON (OPENAI_API_KEY found)" if os.environ.get("OPENAI_API_KEY") else "off (add OPENAI_API_KEY=... to corridor/.env to turn on)", "\n")
