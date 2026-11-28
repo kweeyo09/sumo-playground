@@ -1,0 +1,26 @@
+/* Shared look for every page of the project: colours, type, buttons and the top navigation bar. */
+:root {
+  --bg:#0b0e14; --panel:#111620; --panel2:#151b28; --line:#263043; --line2:#3a4760;
+  --txt:#eef2f8; --mut:#9aa6bd;
+  --g:#3ee07a; --y:#ffc53d; --r:#ff5c5c; --b:#4da3ff; --you:#ff4fd8;
+  --today:#9aa6bd; --resp:#4da3ff; --ai:#3ee07a;
+  --font:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+}
+.topnav { display:flex; align-items:center; gap:4px; flex-wrap:wrap; font:600 14px/1 var(--font); color:var(--txt); }
+.topnav .brand { font-weight:800; font-size:16px; margin-right:10px; white-space:nowrap; color:var(--txt); text-decoration:none; }
+.topnav a.nav { color:var(--mut); text-decoration:none; padding:9px 11px; border-radius:var(--r-sm); border:1px solid transparent; white-space:nowrap; }
+.topnav a.nav:hover { color:var(--txt); background:var(--panel2); }
+.topnav a.nav[aria-current="page"] { color:var(--txt); background:var(--panel2); border-color:var(--line); }
+.topnav.bar { position:fixed; left:12px; right:12px; top:10px; z-index:20; background:rgba(14,18,27,.88); border:1px solid var(--line);
+              border-radius:var(--r-md); padding:6px 8px; backdrop-filter:blur(6px); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--panel2); color:var(--txt);
+       border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 16px; min-height:44px; font:600 15px var(--font); cursor:pointer; text-decoration:none; }
+.btn:hover { border-color:var(--line2); }
+.btn.primary { background:#1d5fd6; border-color:#1d5fd6; color:#fff; }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline:2px solid var(--b); outline-offset:2px; }
+.badge { padding:4px 10px; border-radius:99px; font:700 12px var(--font); letter-spacing:.5px; white-space:nowrap; }
+.badge.live { background:rgba(62,224,122,.15); color:var(--g); border:1px solid rgba(62,224,122,.4); }
+.badge.rec { background:rgba(255,197,61,.12); color:var(--y); border:1px solid rgba(255,197,61,.4); }
+.step { font:600 12px var(--font); text-transform:uppercase; letter-spacing:1px; color:var(--mut); margin:0 0 8px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }

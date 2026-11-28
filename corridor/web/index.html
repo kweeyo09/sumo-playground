@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traffic Light Playground: Phaya Thai Road, Bangkok</title>
+<link rel="stylesheet" href="site.css">
+<script src="qrcode.js"></script>
 <style>
   :root {
     --bg:#0b0e14; --panel:#111620; --panel2:#151b28; --line:#263043; --txt:#eef2f8; --mut:#9aa6bd;
@@ -18,8 +20,6 @@
   button:focus-visible { outline:2px solid var(--b); outline-offset:2px; }
   .app { display:grid; height:100vh; grid-template-columns:300px 1fr 360px; grid-template-rows:auto 1fr auto; gap:var(--s3); padding:var(--s3); }
   header { grid-column:1 / -1; display:flex; align-items:center; gap:var(--s4); }
-  header h1 { font-size:20px; margin:0; }
-  header .where { color:var(--mut); }
   .badge { padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; letter-spacing:.5px; }
   .badge.live { background:rgba(62,224,122,.15); color:var(--g); border:1px solid rgba(62,224,122,.4); }
   .badge.rec { background:rgba(255,197,61,.12); color:var(--y); border:1px solid rgba(255,197,61,.4); }
@@ -41,6 +41,12 @@
   .phone { background:var(--panel2); border:1px dashed #3a4760; border-radius:var(--r-md); padding:var(--s3); }
   .phone .url { font-size:18px; font-weight:800; color:var(--you); word-break:break-all; }
   .phone small { color:var(--mut); }
+  .qr { background:#fff; border-radius:10px; padding:8px; width:max-content; margin:0 auto 10px; display:none; }
+  .qr svg { display:block; width:148px; height:148px; }
+  .help { margin-top:8px; font-size:13px; color:var(--mut); } .help summary { cursor:pointer; color:var(--txt); }
+  .help ol { padding-left:18px; margin:6px 0 0; }
+  .explain { width:100%; margin-top:12px; }
+  .explainOut { margin-top:8px; background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md); padding:10px 12px; font-size:14px; }
   #mapwrap { position:relative; background:#0f141d; border:1px solid var(--line); border-radius:var(--r-md); overflow:hidden; }
   #map { width:100%; height:100%; display:block; }
   .maptools { position:absolute; left:var(--s3); top:var(--s3); display:flex; gap:6px; }
@@ -72,8 +78,13 @@
 <body>
 <div class="app">
   <header>
-    <h1>🚦 Traffic Light Playground</h1>
-    <span class="where">Phaya Thai Road, Bangkok: 4 crossroads in a row</span>
+    <nav class="topnav" aria-label="Pages">
+      <a class="brand" href="../../index.html" data-hosted>🚦 Safer Phaya Thai</a>
+      <a class="nav" href="../../index.html" data-hosted>Home</a>
+      <a class="nav" href="index.html" aria-current="page">Traffic Light Playground</a>
+      <a class="nav" href="../../viewer/index.html" data-hosted>SafeCross 3D</a>
+      <a class="nav" href="phone.html" target="_blank">Phone controller</a>
+    </nav>
     <span id="mode" class="badge rec">RECORDED</span>
     <div class="ctrls">
       <button class="btn primary" id="play">▶ Start</button>
@@ -90,10 +101,19 @@
     <div style="color:var(--mut);font-size:12.5px;margin:-8px 0 16px">The number of cars and buses comes from <b style="color:var(--txt)">real counts</b> by Bangkok City Hall (BMA) at crossroads near Phaya Thai, Jan–Oct 2026.</div>
     <p class="step">3 · Drive a car with your phone</p>
     <div class="phone">
-      <div>On your phone, open:</div>
+      <div id="qr" class="qr" aria-hidden="true"></div>
+      <div>Scan with your phone camera, or type:</div>
       <div class="url" id="phoneurl">Start the live server to drive</div>
       <small>Your car is the <b style="color:var(--you)">pink one</b>. It stops at red lights like a real driver.</small>
+      <details class="help"><summary>Phone won't connect?</summary>
+        <ol>
+          <li>The phone and laptop must be on the <b>same Wi-Fi</b>.</li>
+          <li>When Windows asks about Python and the firewall, click <b>Allow</b> (tick Private networks).</li>
+          <li>Venue Wi-Fi often blocks this. Turn on your <b>phone's hotspot</b>, connect the laptop to it, restart the server, then scan again.</li>
+        </ol></details>
     </div>
+    <button class="btn explain" id="explain">🗣️ Explain what's happening</button>
+    <div id="explainOut" class="explainOut" hidden></div>
   </aside>
 
   <div id="mapwrap">
@@ -198,6 +218,18 @@ $("restart").onclick = () => { if (live) api(`/api/cmd?do=restart&plan=${plan}`)
 $("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $("spd").textContent = `Speed ${speed}×`; if (live) api(`/api/cmd?speed=${speed}`); };
 $("vAll").onclick = () => view = "all"; $("vJ").onclick = () => view = "junction"; $("vYou").onclick = () => view = "you";
 document.addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); $("play").click(); } const n = "123".indexOf(e.key); if (n >= 0) setPlan(PLANS[n].id); });
+$("explain").onclick = async () => {
+  const out = $("explainOut"); out.hidden = false; out.textContent = "Thinking…";
+  const r = live ? await api(`/api/explain?plan=${plan}&level=${level}`) : null;
+  out.textContent = r?.text || localExplain();
+};
+function localExplain() {
+  const C = window.COMPARE || {}, m = C[plan]?.[level], t = C.today?.[level]; if (!m || !t) return "Press Start to see the traffic move.";
+  const name = PLANS.find(p => p.id === plan).name;
+  const diff = Math.round(t.avg_delay_s - m.avg_delay_s);
+  return plan === "today" ? `These are today's lights. Each car loses about ${m.avg_delay_s} seconds at red lights and in lines, and a bus runs ${m.bus_delay_s} seconds late.`
+    : `With ${name.toLowerCase()}, each car saves about ${diff} seconds compared with today. Buses run ${m.bus_delay_s} s late instead of ${t.bus_delay_s} s. People wait ${m.ped_wait_s} s to cross instead of ${t.ped_wait_s} s.`;
+}
 function api(u) { return fetch(u).then(r => r.json()).catch(() => null); }
 
 // ---------------- data: live server or recorded replay ----------------
@@ -210,10 +242,13 @@ async function boot() {
   if (st && st.snap) {
     live = true; $("mode").className = "badge live"; $("mode").textContent = "LIVE · SUMO RUNNING";
     plan = st.plan; level = st.level; running = st.running; $("play").textContent = running ? "⏸ Pause" : "▶ Start";
-    const info = await api("/api/info"); if (info) $("phoneurl").textContent = info.phone_url;
+    const info = await api("/api/info");
+    if (info) { $("phoneurl").textContent = info.phone_url;
+      try { const q = qrcode(0, "M"); q.addData(info.phone_url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize:4, margin:0 }); $("qr").style.display = "block"; } catch (e) {} }
+    document.querySelectorAll("[data-hosted]").forEach(a => a.style.display = "none");
     setInterval(async () => { const s = await api("/api/state"); if (s) { snap = s.snap; metrics = s.metrics; you = s.you; buildTiles(); } }, 250);
   } else {
-    $("phoneurl").textContent = "Run server.py to drive from your phone";
+    $("phoneurl").textContent = "Phone driving needs the laptop server (start_playground.bat)";
     loadReplay(plan);
   }
   buildPlans(); buildBars(); buildTiles();

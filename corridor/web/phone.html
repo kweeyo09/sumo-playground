@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Drive your car</title>
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --bg:#0b0e14; --panel:#151b28; --line:#263043; --txt:#eef2f8; --mut:#9aa6bd; --g:#3ee07a; --y:#ffc53d; --r:#ff5c5c; --you:#ff4fd8; }
+  :root { --panel:#151b28; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.4 var(--font);
          display:flex; flex-direction:column; min-height:100vh; padding:16px; gap:12px; user-select:none; }
   h1 { font-size:20px; margin:0; } h1 span { color:var(--you); }
   .dash { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; }
@@ -25,6 +26,7 @@
 </style>
 </head>
 <body>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="topnav"><span class="brand">🚦 Safer Phaya Thai</span></span><span id="conn" class="badge rec">CONNECTING…</span></div>
   <h1>🚗 You are driving the <span>pink car</span></h1>
   <div class="dash">
     <div class="spd" id="spd">–<small> km/h</small></div>
@@ -52,7 +54,9 @@ document.querySelectorAll("[data-lane]").forEach(b => b.onclick = () => { vib();
 const COL = { G:"#3ee07a", g:"#3ee07a", y:"#ffc53d", Y:"#ffc53d", r:"#ff5c5c", R:"#ff5c5c", u:"#ff5c5c" };
 const WORD = { G:"Green", g:"Green", y:"Amber", Y:"Amber", r:"Red", R:"Red", u:"Red" };
 setInterval(async () => {
-  const s = await api(""); if (!s) { $("lt").textContent = "Can't reach the laptop. Same Wi-Fi?"; return; }
+  const s = await api("");
+  if (!s) { $("conn").className = "badge rec"; $("conn").textContent = "NOT CONNECTED"; $("lt").textContent = "Can't reach the laptop. Same Wi-Fi? Firewall allowed?"; return; }
+  $("conn").className = "badge live"; $("conn").textContent = "CONNECTED";
   if (!s.running) $("msg").textContent = "The traffic is paused on the big screen.";
   const y = s.you;
   if (!y) { $("spd").innerHTML = '–<small> km/h</small>'; $("lt").textContent = 'Tap "Get my car" to start'; return; }

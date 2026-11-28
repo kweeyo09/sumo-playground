@@ -4,7 +4,7 @@ Runs SUMO in the background, serves the web app, and lets a phone drive one car.
     pip install eclipse-sumo traci
     python server.py            (then open http://localhost:8000 ; phone: http://<laptop-ip>:8000/phone.html)
 """
-import json, os, socket, threading, time, urllib.parse
+import json, os, socket, threading, time, urllib.parse, urllib.request
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from engine import Engine
 
@@ -44,6 +44,30 @@ class Sim:
 
 sim = None
 
+# ---------------- optional: plain-language explanation from OpenAI ----------------
+# Put your key in an environment variable (never in the code or on GitHub):
+#   Windows:  set OPENAI_API_KEY=sk-...   then   python server.py
+# Without a key, the page falls back to a built-in explanation.
+PLAN_NAMES = {"today": "Today's lights (fixed timer)", "responsive": "Lights that look (sensors)", "ai": "Computer-planned lights (searched timings)"}
+def explain(plan, level, metrics):
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key: return None
+    try: compare = json.load(open(os.path.join(WEB, "data", "compare.json")))
+    except Exception: compare = {}
+    prompt = (f"You explain a traffic simulation of 4 crossroads on Phaya Thai Road, Bangkok, to a 5-year-old and to judges at a hackathon. "
+              f"Plan now running: {PLAN_NAMES.get(plan, plan)}. Time of day: {level}. Live numbers so far: {json.dumps(metrics)}. "
+              f"Recorded comparison of all plans: {json.dumps(compare.get('today', {}).get(level))} (today), "
+              f"{json.dumps(compare.get('responsive', {}).get(level))} (lights that look), {json.dumps(compare.get('ai', {}).get(level))} (computer-planned). "
+              "In 3 short sentences with no jargon: say what is happening, which plan helps cars, buses and people most, and one trade-off. Use the numbers.")
+    body = json.dumps({"model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), "messages": [{"role": "user", "content": prompt}], "max_tokens": 180}).encode()
+    req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=body,
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.load(r)["choices"][0]["message"]["content"].strip()
+    except Exception as e:
+        print("OpenAI explain failed:", e); return None
+
 def lan_ip():
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("8.8.8.8", 80)); ip = s.getsockname()[0]; s.close(); return ip
@@ -60,6 +84,10 @@ class H(SimpleHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         if u.path == "/api/state": return self.send_json(sim.state())
+        if u.path == "/api/explain":
+            st = sim.state(); return self.send_json({"text": explain(st["plan"], st["level"], st["metrics"])})
+        if u.path in ("/phone", "/p"):
+            self.send_response(302); self.send_header("Location", "/phone.html"); self.end_headers(); return
         if u.path == "/api/info": return self.send_json({"phone_url": f"http://{lan_ip()}:{PORT}/phone.html"})
         if u.path == "/api/cmd":
             do = q.get("do")
@@ -83,5 +111,7 @@ class H(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     sim = Sim()
-    print(f"\n  Traffic Light Playground running.\n  Laptop:  http://localhost:{PORT}\n  Phone:   http://{lan_ip()}:{PORT}/phone.html  (same Wi-Fi)\n")
+    print(f"\n  Traffic Light Playground running.\n  Laptop:  http://localhost:{PORT}\n  Phone:   http://{lan_ip()}:{PORT}/phone   (same Wi-Fi, or scan the QR code on the laptop screen)")
+    print("  If Windows asks about the firewall, click Allow.")
+    print("  AI explanations:", "ON (OPENAI_API_KEY found)" if os.environ.get("OPENAI_API_KEY") else "off (set OPENAI_API_KEY to turn on)", "\n")
     ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
