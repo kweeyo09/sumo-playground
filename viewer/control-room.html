@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101417">
+  <title>SafeCross · Traffic Control Lab</title>
+  <link rel="stylesheet" href="control-room.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <a class="brand" href="control-room.html" aria-label="SafeCross control room home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><b>SAFECROSS</b><small>TRAFFIC CONTROL LAB</small></span>
+      </a>
+      <div class="site-title"><span class="eyebrow">BANGKOK · PILOT SITE</span><strong id="site-name">Phaya Thai Road crossing</strong><span id="site-note">One junction · SUMO schematic model</span></div>
+      <div class="mast-actions">
+        <span class="engine-status" id="engine-status"><i></i><b>ENGINE OFFLINE</b></span>
+        <span class="sim-clock"><small>SIM TIME</small><b id="sim-time">00:00</b></span>
+        <a class="phone-link" href="controller.html" target="_blank" rel="noopener">PHONE CONTROLLER <span>↗</span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="control-strip" aria-label="Simulation controls">
+        <div class="strip-label"><span class="live-dot"></span> SIMULATION SESSION <small id="session-label">NOT CONNECTED</small></div>
+        <div class="transport-controls">
+          <button class="button button-primary" id="start-button" type="button">▶ <span>Start SUMO</span></button>
+          <button class="button" id="pause-button" type="button" disabled>Ⅱ <span>Pause</span></button>
+          <button class="button" id="reset-button" type="button" disabled>↺ <span>Reset run</span></button>
+          <label class="seed-control">SEED <input id="seed-input" type="number" value="1" min="1" max="9999" disabled></label>
+        </div>
+        <div class="control-hint" id="control-hint">Start the local bridge to connect this screen to TraCI.</div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="map-panel panel" aria-labelledby="map-title">
+          <div class="panel-heading map-heading">
+            <div><span class="eyebrow">LIVE NETWORK VIEW</span><h1 id="map-title">Crossing operations</h1></div>
+            <div class="map-tools"><span class="map-tag" id="map-tag">SCHEMATIC · 600 M</span><button id="fit-button" type="button" title="Fit network to view">FIT NETWORK</button></div>
+          </div>
+          <div class="map-stage" id="map-stage">
+            <svg id="network-map" viewBox="0 0 1000 560" role="img" aria-label="Live SUMO road network map">
+              <defs>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#20282a" stroke-width="1"/></pattern>
+                <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <rect width="1000" height="560" fill="url(#grid)"/>
+              <g id="road-layer"></g><g id="junction-layer"></g><g id="signal-layer"></g><g id="agent-layer"></g>
+            </svg>
+            <div class="map-overlay" id="map-overlay">
+              <div class="overlay-symbol">↻</div>
+              <b>Waiting for SUMO</b>
+              <span>Start the local bridge to draw live vehicles and signal state here.</span>
+            </div>
+            <div class="map-scale"><span>MODEL COORDINATES</span><b id="map-coordinate">TraCI feed not connected</b></div>
+            <div class="map-legend"><span><i class="dot moto"></i>Motorcycle</span><span><i class="dot car"></i>Car / taxi</span><span><i class="dot bus"></i>Bus</span><span><i class="dot ped"></i>Pedestrian</span></div>
+          </div>
+          <div class="map-footer"><span><i class="tiny-signal"></i> NETWORK SOURCE <b id="network-source">Not loaded</b></span><span>LIVE AGENTS <b id="agent-count">—</b></span><span>STEP <b id="step-rate">—</b></span></div>
+        </section>
+
+        <aside class="right-rail">
+          <section class="panel signal-panel" aria-labelledby="signal-title">
+            <div class="panel-heading compact"><div><span class="eyebrow">CONTROLLER 01</span><h2 id="signal-title">Signal state</h2></div><span class="phase-pill" id="phase-pill">OFFLINE</span></div>
+            <div class="signal-visual">
+              <div class="signal-head vehicle-signal" aria-label="Vehicle signal"><i id="vehicle-red"></i><i id="vehicle-amber"></i><i id="vehicle-green"></i></div>
+              <div class="signal-head pedestrian-signal" aria-label="Pedestrian signal"><i id="ped-red"></i><i id="ped-green"></i></div>
+              <div class="signal-copy"><b id="phase-label">No active phase</b><span id="phase-detail">Waiting for controller telemetry</span></div>
+            </div>
+            <div class="signal-readout"><span>PEDESTRIAN CALLS <b id="ped-call-count">—</b></span><span>WAITING AT KERB <b id="ped-wait-count">—</b></span><span>PEDESTRIAN WAIT <b><em id="ped-wait-time">—</em></b></span></div>
+            <div class="safety-note"><span>!</span><p><b>Safety constraint</b><br>Vehicle release must wait until the pedestrian indication is red and the modeled crossing-clearance rule is satisfied.</p></div>
+          </section>
+
+          <section class="panel policy-panel" aria-labelledby="policy-title">
+            <div class="panel-heading compact"><div><span class="eyebrow">CONTROL STRATEGY</span><h2 id="policy-title">Choose a policy</h2></div></div>
+            <div class="policy-list" id="policy-list">
+              <button class="policy-choice selected" data-scenario="baseline" type="button"><span class="policy-index">01</span><span class="policy-copy"><b>Fixed-time baseline</b><small>Current model timings · reference run</small></span><span class="policy-state">READY</span></button>
+              <button class="policy-choice" data-scenario="proposal" type="button"><span class="policy-index">02</span><span class="policy-copy"><b>Pedestrian-first + moto lead</b><small>Earlier, longer clearance · staged motorcycle release</small></span><span class="policy-state">CHECKING</span></button>
+              <button class="policy-choice" data-scenario="responsive" type="button"><span class="policy-index">03</span><span class="policy-copy"><b>Sensor-responsive</b><small>Pedestrian calls + traffic gaps</small></span><span class="policy-state">READY</span></button>
+            </div>
+            <p class="policy-footnote" id="policy-note">Runs must use the same seed and demand before their results can be compared.</p>
+          </section>
+
+          <section class="panel advisor-panel" aria-label="AI role">
+            <div class="advisor-mark">AI</div>
+            <div><span class="eyebrow">AI ROLE · BOUNDED</span><b>Find a better plan, then verify it</b><p>Use AI to tune phase limits against repeated SUMO runs and explain trade-offs. Keep the live signal controller deterministic and safety-constrained.</p></div>
+          </section>
+        </aside>
+      </div>
+
+      <section class="kpi-section" aria-labelledby="kpi-title">
+        <div class="section-heading"><div><span class="eyebrow">RUN PERFORMANCE</span><h2 id="kpi-title">Measure the whole crossing</h2></div><div class="metric-label"><span class="key live-key"></span>LIVE RUN <span class="key ref-key"></span>RECORDED RUN</div></div>
+        <div class="kpi-grid">
+          <article class="kpi-cell"><span>VEHICLE DELAY</span><strong id="kpi-delay">—<small> sec avg</small></strong><i id="kpi-delay-delta">awaiting data</i></article>
+          <article class="kpi-cell"><span>MAX QUEUE</span><strong id="kpi-queue">—<small> m</small></strong><i id="kpi-queue-delta">awaiting data</i></article>
+          <article class="kpi-cell"><span>PEDESTRIAN WAIT</span><strong id="kpi-ped">—<small> sec avg</small></strong><i id="kpi-ped-delta">awaiting data</i></article>
+          <article class="kpi-cell"><span>BUS DELAY</span><strong id="kpi-bus">—<small> sec avg</small></strong><i id="kpi-bus-delta">awaiting data</i></article>
+        </div>
+        <div class="compare-panel panel">
+          <div class="compare-head"><div><span class="eyebrow">MATCHED RUN COMPARISON</span><b>Same seed · same demand · different control</b></div><span id="compare-status">NO RUNS RECORDED</span></div>
+          <div class="compare-table-wrap"><table><thead><tr><th>POLICY</th><th>VEHICLE DELAY</th><th>MAX QUEUE</th><th>PEDESTRIAN WAIT</th><th>BUS DELAY</th><th>STATUS</th></tr></thead><tbody id="compare-body"><tr><td>Fixed-time baseline</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Not run</td></tr><tr><td>Pedestrian-first + moto lead</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Pending controller support</td></tr><tr><td>Sensor-responsive</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Not run</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="evidence-panel panel" aria-labelledby="evidence-title">
+        <div class="evidence-intro"><span class="eyebrow">REAL-WORLD REFERENCE</span><h2 id="evidence-title">What the model knows</h2><p>Local BMA workbooks can help estimate approach demand. They do not contain the turning-level, pedestrian, motorcycle or current signal-phase data needed to claim a calibrated result.</p></div>
+        <div class="evidence-facts"><div><span class="evidence-icon">01</span><b>BMA volume files</b><small>9 monthly workbooks · Jan–May and Jul–Oct 2026 · aggregate time bands</small><em>AVAILABLE · MAPPING NOT CONNECTED</em></div><div><span class="evidence-icon">02</span><b>Motorcycle + pedestrian counts</b><small>Not separately reported in the local volume workbooks</small><em class="missing">MISSING · OBSERVE OR REQUEST</em></div><div><span class="evidence-icon">03</span><b>Signal phase timings</b><small>Historical Sathorn–Surasak data is a different junction</small><em class="caution">REFERENCE ONLY · NOT THIS SITE</em></div></div>
+      </section>
+      <footer class="disclaimer"><span>RESEARCH SANDBOX · NOT CONNECTED TO PUBLIC-ROAD SIGNALS</span><span id="truth-label">Schematic demand and geometry are model assumptions until calibration.</span><a href="index.html">Open the saved-frame 3D viewer ↗</a></footer>
+    </main>
+  </div>
+  <script src="control-room.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<additional>
+  <!-- SENSORS: induction loops 40 m upstream on every traffic lane (vehicle gap detection) -->
+  <inductionLoop id="loop_EB_1" lane="DC_1" pos="20" period="60" file="out_loops.xml"/>
+  <inductionLoop id="loop_EB_2" lane="DC_2" pos="20" period="60" file="out_loops.xml"/>
+  <inductionLoop id="loop_EB_3" lane="DC_3" pos="20" period="60" file="out_loops.xml"/>
+  <inductionLoop id="loop_WB_1" lane="EC_1" pos="20" period="60" file="out_loops.xml"/>
+  <inductionLoop id="loop_WB_2" lane="EC_2" pos="20" period="60" file="out_loops.xml"/>
+  <inductionLoop id="loop_WB_3" lane="EC_3" pos="20" period="60" file="out_loops.xml"/>
+  <!-- SENSORS: pedestrian approach detectors on the sidewalk in the last 25 m before the kerb -->
+  <laneAreaDetector id="ped_S" lane="DC_0" pos="32" endPos="57" period="60" file="out_peddet.xml" detectPersons="walk"/>
+  <laneAreaDetector id="ped_N" lane="EC_0" pos="32" endPos="57" period="60" file="out_peddet.xml" detectPersons="walk"/>
+</additional>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#101718">
+  <title>SafeCross · Phone controller</title>
+  <link rel="stylesheet" href="controller.css">
+</head>
+<body>
+  <main class="controller-shell">
+    <header class="topbar">
+      <a href="control-room.html" class="back" aria-label="Back to traffic control room">←</a>
+      <div class="wordmark"><span class="mark">S</span><span>SAFECROSS<small>PHONE CONTROLLER</small></span></div>
+      <span id="connection" class="connection" aria-live="polite"><i></i> OFFLINE</span>
+    </header>
+
+    <section class="ride-status" aria-live="polite">
+      <div><span class="eyebrow">SIMULATION VEHICLE</span><h1>Motorcycle 01</h1><p id="ride-message">Start the SUMO simulation in the control room to connect.</p></div>
+      <div class="speed"><b id="speed-value">—</b><span>KM/H</span></div>
+    </section>
+
+    <section class="wheel-card" aria-label="Steering input">
+      <div class="section-title"><span>STEERING</span><span id="steer-readout">CENTRE</span></div>
+      <div class="wheel-stage">
+        <div id="wheel" class="wheel" role="slider" aria-label="Steering wheel" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0" tabindex="0">
+          <div class="wheel-ring"><span class="grip grip-top"></span><span class="grip grip-left"></span><span class="grip grip-right"></span><span class="wheel-hub"><b>S</b><small>SAFE</small></span></div>
+          <span class="wheel-pointer"></span>
+        </div>
+      </div>
+      <div class="steer-labels"><span>◀ LEFT</span><span>RIGHT ▶</span></div>
+      <p class="hint">Drag the wheel. SUMO maps steering to a small lateral movement within the lane.</p>
+    </section>
+
+    <section class="pedals" aria-label="Throttle and brake">
+      <button id="brake" class="pedal brake" type="button" aria-label="Hold to brake">
+        <span class="pedal-icon">▤</span><span class="pedal-name">BRAKE</span><small>HOLD</small>
+      </button>
+      <button id="throttle" class="pedal throttle" type="button" aria-label="Hold to accelerate">
+        <span class="pedal-icon">↑</span><span class="pedal-name">THROTTLE</span><small>HOLD</small>
+      </button>
+    </section>
+
+    <footer><span class="safe-dot"></span><span>LOCAL SUMO SANDBOX</span><span class="footer-sep">·</span><span>CONTROLS RESET WHEN RELEASED</span></footer>
+  </main>
+  <script src="controller.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+[
+  {
+    "policy": "fixed",
+    "replicates": 3,
+    "completed": 9085.67,
+    "mean_time_loss_s": 36.3,
+    "p95_time_loss_s": 72.17,
+    "mean_waiting_s": 1.09,
+    "mean_trip_duration_s": 66.03,
+    "loaded": 16192.0,
+    "inserted": 9145.67,
+    "uninserted_at_end": 7046.33,
+    "final_halting": 3.67,
+    "teleports": 0.0
+  },
+  {
+    "policy": "actuated",
+    "replicates": 3,
+    "completed": 8783.33,
+    "mean_time_loss_s": 42.35,
+    "p95_time_loss_s": 90.35,
+    "mean_waiting_s": 1.82,
+    "mean_trip_duration_s": 72.09,
+    "loaded": 16192.0,
+    "inserted": 8845.67,
+    "uninserted_at_end": 7346.33,
+    "final_halting": 0.33,
+    "teleports": 0.0
+  }
+]

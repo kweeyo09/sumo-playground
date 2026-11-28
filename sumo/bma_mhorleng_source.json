@@ -1,0 +1,31 @@
+{
+  "source_file": "Traffic volume data/Oct2026.xlsx",
+  "source_rows": [113, 116, 119],
+  "observed_site": "Mhorleng intersection, 27 October 2026",
+  "observed_site_coordinates": [13.755992, 100.5424],
+  "period": "07:00-09:00",
+  "roads": [
+    {"name_th": "ราชปรารภ", "count": 2445, "passenger_cars": 1612, "vans_pickups": 624, "large_buses": 143, "minibuses": 0, "trucks": 25, "three_wheelers": 41},
+    {"name_th": "ศรีอยุธยา", "count": 3495, "passenger_cars": 2796, "vans_pickups": 644, "large_buses": 4, "minibuses": 0, "trucks": 37, "three_wheelers": 14},
+    {"name_th": "จตุรทิศ", "count": 3713, "passenger_cars": 2930, "vans_pickups": 748, "large_buses": 1, "minibuses": 0, "trucks": 24, "three_wheelers": 10}
+  ],
+  "observed_totals_over_two_hours": {
+    "all_reported_vehicles": 9653,
+    "passenger_cars": 7338,
+    "vans_pickups": 2016,
+    "large_buses": 148,
+    "minibuses": 0,
+    "trucks": 86,
+    "three_wheelers": 65
+  },
+  "osm_network": "phaya thai.osm -> osm/phaya_thai_new.net.xml",
+  "network_match": "Proxy demand only: the BMA coordinate is about 880 m from the nearest OSM-tagged vehicle signal node. The BMA survey site and modeled signal are not the same junction.",
+  "modeled_signalized_crossing_tls_ids": ["1714885722", "1714885727", "1714885732", "1714885736"],
+  "allocation_assumptions": [
+    "Measured three-road volumes are evenly split over four through movements at four separate OSM-mapped signalized crossings; these are not four arms of one junction.",
+    "Motorcycles are imputed at 40% of total demand using the existing prototype assumption; BMA does not report motorcycle counts.",
+    "Pedestrians are omitted because these workbooks do not contain pedestrian counts.",
+    "The converted OSM network uses SUMO-generated signal programs; the source OSM has signal locations but no phase durations."
+  ],
+  "replicate_design": "Same 2-hour demand profile; SUMO seeds 1, 2, and 3 generate distinct stochastic arrivals. Compare fixed-time and built-in actuated control on the same converted network geometry."
+}

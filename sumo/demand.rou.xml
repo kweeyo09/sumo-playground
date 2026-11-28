@@ -1,0 +1,32 @@
+<routes>
+  <!-- Vehicle mix and volumes are ASSUMPTIONS for a busy Bangkok arterial (no open counts exist for this site).
+       Motorcycles filter between cars using SUMO's sublane model (lateral resolution 0.8 m). -->
+  <vType id="moto" vClass="motorcycle" length="2.2" width="0.8" minGap="1.0" accel="3.0" decel="6.0" sigma="0.6"
+         maxSpeed="25" speedFactor="normc(1.10,0.15,0.8,1.5)" latAlignment="arbitrary" minGapLat="0.3" lcSublane="2" lcPushy="0.8" guiShape="motorcycle" color="255,180,0"/>
+  <vType id="car" vClass="passenger" length="4.6" accel="2.6" decel="4.5" sigma="0.5"
+         speedFactor="normc(1.05,0.12,0.8,1.4)" latAlignment="center" color="220,220,230"/>
+  <vType id="taxi" vClass="taxi" length="4.7" accel="2.6" decel="4.5" sigma="0.6"
+         speedFactor="normc(1.08,0.12,0.8,1.4)" latAlignment="center" color="255,90,140"/>
+  <vType id="bus" vClass="bus" length="11.5" accel="1.2" decel="4.0" sigma="0.4" speedFactor="normc(0.9,0.08,0.7,1.1)" latAlignment="right" color="60,140,255"/>
+  <vType id="ped" vClass="pedestrian" speed="1.25" speedDev="0.2" color="80,255,120"/>
+
+  <route id="EB" edges="AD DC CE EB"/>
+  <route id="WB" edges="BE EC CD DA"/>
+  <!-- 1,800 veh/h per direction: ~40% motorcycles, 45% cars, 10% taxis, 5% buses -->
+  <flow id="EB_moto" type="moto" route="EB" begin="0" end="3900" vehsPerHour="720" departLane="best" departSpeed="max"/>
+  <flow id="EB_car"  type="car"  route="EB" begin="0" end="3900" vehsPerHour="810" departLane="best" departSpeed="max"/>
+  <flow id="EB_taxi" type="taxi" route="EB" begin="0" end="3900" vehsPerHour="180" departLane="best" departSpeed="max"/>
+  <flow id="EB_bus"  type="bus"  route="EB" begin="0" end="3900" vehsPerHour="90"  departLane="best" departSpeed="max"/>
+  <flow id="WB_moto" type="moto" route="WB" begin="0" end="3900" vehsPerHour="720" departLane="best" departSpeed="max"/>
+  <flow id="WB_car"  type="car"  route="WB" begin="0" end="3900" vehsPerHour="810" departLane="best" departSpeed="max"/>
+  <flow id="WB_taxi" type="taxi" route="WB" begin="0" end="3900" vehsPerHour="180" departLane="best" departSpeed="max"/>
+  <flow id="WB_bus"  type="bus"  route="WB" begin="0" end="3900" vehsPerHour="90"  departLane="best" departSpeed="max"/>
+
+  <!-- 400 pedestrians/h crossing (hospital + BTS catchment, ASSUMED) -->
+  <personFlow id="ped_S2N" type="ped" begin="0" end="3900" personsPerHour="200">
+    <walk from="DC" to="CD" departPos="30" arrivalPos="30"/>
+  </personFlow>
+  <personFlow id="ped_N2S" type="ped" begin="0" end="3900" personsPerHour="200">
+    <walk from="EC" to="CE" departPos="30" arrivalPos="30"/>
+  </personFlow>
+</routes>

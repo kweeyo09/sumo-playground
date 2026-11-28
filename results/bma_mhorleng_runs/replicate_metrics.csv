@@ -1,0 +1,7 @@
+policy,seed,completed,mean_time_loss_s,p95_time_loss_s,mean_waiting_s,mean_trip_duration_s,loaded,inserted,uninserted_at_end,running_at_end,final_halting,teleports,collisions,end_time_s
+actuated,1,8789,42.39,89.05,1.8,72.12,16264,8853,7411,64,1,0,0,7799.0
+actuated,2,8815,41.89,89.76,1.85,71.64,16234,8875,7359,60,0,0,0,7799.0
+actuated,3,8746,42.77,92.25,1.8,72.51,16078,8809,7269,63,0,0,0,7799.0
+fixed,1,9100,36.33,72.44,1.03,66.05,16264,9159,7105,59,3,0,0,7799.0
+fixed,2,9097,36.15,71.65,1.14,65.89,16234,9155,7079,58,4,0,0,7799.0
+fixed,3,9060,36.41,72.42,1.1,66.14,16078,9123,6955,63,4,0,0,7799.0

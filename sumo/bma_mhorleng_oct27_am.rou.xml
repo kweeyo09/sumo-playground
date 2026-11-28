@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BMA historical demand: Mhorleng intersection, 27 October 2026, 07:00-09:00; Traffic volume data/Oct2026.xlsx.
+     Observed class counts are divided evenly across four through movements (assumption).
+     The routes terminate at four separate OSM signalized crossings, not one junction.
+     Motorcycle share 40% is imputed from the prototype; there are no pedestrian counts.
+     Per-second Bernoulli flow probabilities create seed-dependent arrivals over 7200s. -->
+<routes>
+  <vType id="car" vClass="passenger" accel="2.6" decel="4.5" length="4.6" width="1.8" maxSpeed="16.7" sigma="0.5"/>
+  <vType id="van_pickup" vClass="passenger" accel="2.2" decel="4.5" length="5.2" width="2.0" maxSpeed="16.7" sigma="0.5"/>
+  <vType id="bus" vClass="bus" accel="1.2" decel="4.0" length="11.5" width="2.5" maxSpeed="13.9" sigma="0.5"/>
+  <vType id="truck" vClass="truck" accel="1.1" decel="4.0" length="8.0" width="2.4" maxSpeed="13.9" sigma="0.5"/>
+  <vType id="three_wheeler" vClass="passenger" accel="1.8" decel="4.2" length="3.0" width="1.3" maxSpeed="13.9" sigma="0.7"/>
+  <vType id="motorcycle" vClass="motorcycle" accel="2.8" decel="4.8" length="2.2" width="0.8" maxSpeed="16.7" sigma="0.6"/>
+  <route id="move_1" edges="159378391#1 159378391#2 159378391#3 159378391#4 159378391#5 159378391#6 1154476750#0 1154476750#1 -1154476750#1 -1154476750#0 159378391#7 159378391#8 159378391#9 185059751#0 185059751#1 185059751#2 481010902#0 481010902#1 481010902#2"/>
+  <route id="move_2" edges="159378391#1 159378391#2 159378391#3 159378391#4 159378391#5 159378391#6 1154476750#0 1154476750#1 -1154476750#1 -1154476750#0 159378391#7 159378391#8 159378391#9 185059751#0 185059751#1"/>
+  <route id="move_3" edges="1388720640#1 1388720640#2 1388720640#3 159378394#0 159378394#1 806664812#0 806664812#1 481010898 157800015#0 157800015#1 157800015#2"/>
+  <route id="move_4" edges="987561965#0 987561965#1 987561965#2 987561965#3 987561965#4 987561965#5 987561965#6 987561965#7 309100306#0 309100306#1"/>
+  <flow id="car_move_1" type="car" route="move_1" begin="0" end="7200" probability="0.25479167" departLane="best" departSpeed="max"/>
+  <flow id="car_move_2" type="car" route="move_2" begin="0" end="7200" probability="0.25479167" departLane="best" departSpeed="max"/>
+  <flow id="car_move_3" type="car" route="move_3" begin="0" end="7200" probability="0.25479167" departLane="best" departSpeed="max"/>
+  <flow id="car_move_4" type="car" route="move_4" begin="0" end="7200" probability="0.25479167" departLane="best" departSpeed="max"/>
+  <flow id="van_pickup_move_1" type="van_pickup" route="move_1" begin="0" end="7200" probability="0.07000000" departLane="best" departSpeed="max"/>
+  <flow id="van_pickup_move_2" type="van_pickup" route="move_2" begin="0" end="7200" probability="0.07000000" departLane="best" departSpeed="max"/>
+  <flow id="van_pickup_move_3" type="van_pickup" route="move_3" begin="0" end="7200" probability="0.07000000" departLane="best" departSpeed="max"/>
+  <flow id="van_pickup_move_4" type="van_pickup" route="move_4" begin="0" end="7200" probability="0.07000000" departLane="best" departSpeed="max"/>
+  <flow id="bus_move_1" type="bus" route="move_1" begin="0" end="7200" probability="0.00513889" departLane="best" departSpeed="max"/>
+  <flow id="bus_move_2" type="bus" route="move_2" begin="0" end="7200" probability="0.00513889" departLane="best" departSpeed="max"/>
+  <flow id="bus_move_3" type="bus" route="move_3" begin="0" end="7200" probability="0.00513889" departLane="best" departSpeed="max"/>
+  <flow id="bus_move_4" type="bus" route="move_4" begin="0" end="7200" probability="0.00513889" departLane="best" departSpeed="max"/>
+  <flow id="truck_move_1" type="truck" route="move_1" begin="0" end="7200" probability="0.00298611" departLane="best" departSpeed="max"/>
+  <flow id="truck_move_2" type="truck" route="move_2" begin="0" end="7200" probability="0.00298611" departLane="best" departSpeed="max"/>
+  <flow id="truck_move_3" type="truck" route="move_3" begin="0" end="7200" probability="0.00298611" departLane="best" departSpeed="max"/>
+  <flow id="truck_move_4" type="truck" route="move_4" begin="0" end="7200" probability="0.00298611" departLane="best" departSpeed="max"/>
+  <flow id="three_wheeler_move_1" type="three_wheeler" route="move_1" begin="0" end="7200" probability="0.00225694" departLane="best" departSpeed="max"/>
+  <flow id="three_wheeler_move_2" type="three_wheeler" route="move_2" begin="0" end="7200" probability="0.00225694" departLane="best" departSpeed="max"/>
+  <flow id="three_wheeler_move_3" type="three_wheeler" route="move_3" begin="0" end="7200" probability="0.00225694" departLane="best" departSpeed="max"/>
+  <flow id="three_wheeler_move_4" type="three_wheeler" route="move_4" begin="0" end="7200" probability="0.00225694" departLane="best" departSpeed="max"/>
+  <flow id="motorcycle_move_1" type="motorcycle" route="move_1" begin="0" end="7200" probability="0.22344907" departLane="best" departSpeed="max"/>
+  <flow id="motorcycle_move_2" type="motorcycle" route="move_2" begin="0" end="7200" probability="0.22344907" departLane="best" departSpeed="max"/>
+  <flow id="motorcycle_move_3" type="motorcycle" route="move_3" begin="0" end="7200" probability="0.22344907" departLane="best" departSpeed="max"/>
+  <flow id="motorcycle_move_4" type="motorcycle" route="move_4" begin="0" end="7200" probability="0.22344907" departLane="best" departSpeed="max"/>
+</routes>

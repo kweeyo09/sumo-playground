@@ -1,0 +1,281 @@
+{
+ "mean": {
+  "B0_today": {
+   "ped_wait_mean_s": 128.1,
+   "ped_wait_p95_s": 279.8,
+   "red_light_crossers_pct": 0.0,
+   "veh_delay_mean_s": 5.6,
+   "mean_speed_at_crossing_kmh": 37.1,
+   "conflicts_PET_lt_1_5s_per_h": 477.0,
+   "serious_conflicts_PET_lt_0_5s_per_h": 178.3,
+   "fatality_risk_weighted_conflicts_per_h": 8.415,
+   "veh_trips": 3561.7,
+   "ped_trips": 345.7,
+   "seeds": 3
+  },
+  "S1_fixed": {
+   "ped_wait_mean_s": 30.0,
+   "ped_wait_p95_s": 63.8,
+   "red_light_crossers_pct": 62.7,
+   "veh_delay_mean_s": 17.5,
+   "mean_speed_at_crossing_kmh": 27.3,
+   "conflicts_PET_lt_1_5s_per_h": 495.0,
+   "serious_conflicts_PET_lt_0_5s_per_h": 171.7,
+   "fatality_risk_weighted_conflicts_per_h": 5.09,
+   "veh_trips": 3539.3,
+   "ped_trips": 389.3,
+   "seeds": 3
+  },
+  "S2_smart": {
+   "ped_wait_mean_s": 19.8,
+   "ped_wait_p95_s": 40.8,
+   "red_light_crossers_pct": 27.6,
+   "veh_delay_mean_s": 17.2,
+   "mean_speed_at_crossing_kmh": 27.3,
+   "conflicts_PET_lt_1_5s_per_h": 150.0,
+   "serious_conflicts_PET_lt_0_5s_per_h": 49.3,
+   "fatality_risk_weighted_conflicts_per_h": 3.083,
+   "veh_trips": 3551,
+   "ped_trips": 388.3,
+   "seeds": 3
+  },
+  "S3_table": {
+   "ped_wait_mean_s": 98.5,
+   "ped_wait_p95_s": 153.3,
+   "red_light_crossers_pct": 0.0,
+   "veh_delay_mean_s": 8.1,
+   "mean_speed_at_crossing_kmh": 22.7,
+   "conflicts_PET_lt_1_5s_per_h": 706.0,
+   "serious_conflicts_PET_lt_0_5s_per_h": 262.7,
+   "fatality_risk_weighted_conflicts_per_h": 3.211,
+   "veh_trips": 3550,
+   "ped_trips": 373,
+   "seeds": 3
+  },
+  "S4_smart_table": {
+   "ped_wait_mean_s": 20.4,
+   "ped_wait_p95_s": 41.2,
+   "red_light_crossers_pct": 25.8,
+   "veh_delay_mean_s": 18.8,
+   "mean_speed_at_crossing_kmh": 22.1,
+   "conflicts_PET_lt_1_5s_per_h": 139.7,
+   "serious_conflicts_PET_lt_0_5s_per_h": 47.0,
+   "fatality_risk_weighted_conflicts_per_h": 0.716,
+   "veh_trips": 3548.3,
+   "ped_trips": 388.3,
+   "seeds": 3
+  }
+ },
+ "min_max_over_seeds": {
+  "B0_today": {
+   "ped_wait_mean_s": [
+    121.5,
+    131.7
+   ],
+   "ped_wait_p95_s": [
+    238.5,
+    300.5
+   ],
+   "red_light_crossers_pct": [
+    0.0,
+    0.0
+   ],
+   "veh_delay_mean_s": [
+    5.3,
+    6.2
+   ],
+   "mean_speed_at_crossing_kmh": [
+    35.3,
+    38.1
+   ],
+   "conflicts_PET_lt_1_5s_per_h": [
+    442.0,
+    522.0
+   ],
+   "serious_conflicts_PET_lt_0_5s_per_h": [
+    168.0,
+    191.0
+   ],
+   "fatality_risk_weighted_conflicts_per_h": [
+    7.38,
+    9.15
+   ],
+   "veh_trips": [
+    3558,
+    3568
+   ],
+   "ped_trips": [
+    339,
+    353
+   ]
+  },
+  "S1_fixed": {
+   "ped_wait_mean_s": [
+    29.4,
+    30.4
+   ],
+   "ped_wait_p95_s": [
+    63.0,
+    64.5
+   ],
+   "red_light_crossers_pct": [
+    61.4,
+    63.4
+   ],
+   "veh_delay_mean_s": [
+    17.1,
+    18.1
+   ],
+   "mean_speed_at_crossing_kmh": [
+    26.3,
+    28.2
+   ],
+   "conflicts_PET_lt_1_5s_per_h": [
+    458.0,
+    535.0
+   ],
+   "serious_conflicts_PET_lt_0_5s_per_h": [
+    148.0,
+    199.0
+   ],
+   "fatality_risk_weighted_conflicts_per_h": [
+    4.38,
+    5.74
+   ],
+   "veh_trips": [
+    3537,
+    3541
+   ],
+   "ped_trips": [
+    389,
+    390
+   ]
+  },
+  "S2_smart": {
+   "ped_wait_mean_s": [
+    19.6,
+    20.0
+   ],
+   "ped_wait_p95_s": [
+    39.5,
+    42.0
+   ],
+   "red_light_crossers_pct": [
+    24.7,
+    30.7
+   ],
+   "veh_delay_mean_s": [
+    16.3,
+    18.0
+   ],
+   "mean_speed_at_crossing_kmh": [
+    26.7,
+    27.7
+   ],
+   "conflicts_PET_lt_1_5s_per_h": [
+    133.0,
+    180.0
+   ],
+   "serious_conflicts_PET_lt_0_5s_per_h": [
+    46.0,
+    55.0
+   ],
+   "fatality_risk_weighted_conflicts_per_h": [
+    3.02,
+    3.15
+   ],
+   "veh_trips": [
+    3541,
+    3568
+   ],
+   "ped_trips": [
+    387,
+    389
+   ]
+  },
+  "S3_table": {
+   "ped_wait_mean_s": [
+    91.5,
+    107.9
+   ],
+   "ped_wait_p95_s": [
+    132.5,
+    183.0
+   ],
+   "red_light_crossers_pct": [
+    0.0,
+    0.0
+   ],
+   "veh_delay_mean_s": [
+    7.7,
+    8.5
+   ],
+   "mean_speed_at_crossing_kmh": [
+    22.4,
+    22.9
+   ],
+   "conflicts_PET_lt_1_5s_per_h": [
+    684.0,
+    734.0
+   ],
+   "serious_conflicts_PET_lt_0_5s_per_h": [
+    244.0,
+    275.0
+   ],
+   "fatality_risk_weighted_conflicts_per_h": [
+    2.8,
+    3.47
+   ],
+   "veh_trips": [
+    3536,
+    3560
+   ],
+   "ped_trips": [
+    372,
+    374
+   ]
+  },
+  "S4_smart_table": {
+   "ped_wait_mean_s": [
+    20.4,
+    20.4
+   ],
+   "ped_wait_p95_s": [
+    39.5,
+    42.5
+   ],
+   "red_light_crossers_pct": [
+    24.7,
+    27.1
+   ],
+   "veh_delay_mean_s": [
+    17.3,
+    19.9
+   ],
+   "mean_speed_at_crossing_kmh": [
+    21.9,
+    22.3
+   ],
+   "conflicts_PET_lt_1_5s_per_h": [
+    129.0,
+    147.0
+   ],
+   "serious_conflicts_PET_lt_0_5s_per_h": [
+    40.0,
+    52.0
+   ],
+   "fatality_risk_weighted_conflicts_per_h": [
+    0.59,
+    0.89
+   ],
+   "veh_trips": [
+    3534,
+    3557
+   ],
+   "ped_trips": [
+    387,
+    389
+   ]
+  }
+ }
+}

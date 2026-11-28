@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-11-28T13:25:25.706835+00:00 by Eclipse SUMO GUI 1.28.0
+<sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="signal_60.net.xml"/>
+        <route-files value="demand.rou.xml"/>
+        <additional-files value="sensors.add.xml"/>
+    </input>
+
+    <output>
+        <tripinfo-output value="out/S2_smart_s1_tripinfo.xml"/>
+    </output>
+
+    <time>
+        <end value="3900"/>
+        <step-length value="0.5"/>
+    </time>
+
+    <processing>
+        <lateral-resolution value="0.8"/>
+        <collision.action value="warn"/>
+        <collision.check-junctions value="true"/>
+        <time-to-teleport value="300"/>
+        <pedestrian.model value="striping"/>
+    </processing>
+
+    <report>
+        <no-warnings value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="6931"/>
+    </traci_server>
+
+    <random_number>
+        <seed value="1"/>
+    </random_number>
+
+    <gui_only>
+        <gui-settings-file value="gui.view.xml"/>
+        <start value="true"/>
+        <delay value="100"/>
+    </gui_only>
+
+</sumoConfiguration>
+-->
+
+<detector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/det_e1_file.xsd">
+    <interval begin="0.00" end="60.00" id="loop_EB_1" nVehContrib="8" flow="480.00" occupancy="2.53" speed="16.21" harmonicMeanSpeed="16.00" length="3.10" nVehEntered="8"/>
+    <interval begin="0.00" end="60.00" id="loop_EB_2" nVehContrib="11" flow="660.00" occupancy="5.46" speed="15.93" harmonicMeanSpeed="15.44" length="4.59" nVehEntered="11"/>
+    <interval begin="0.00" end="60.00" id="loop_EB_3" nVehContrib="7" flow="420.00" occupancy="3.81" speed="17.30" harmonicMeanSpeed="16.64" length="4.91" nVehEntered="7"/>
+    <interval begin="0.00" end="60.00" id="loop_WB_1" nVehContrib="10" flow="600.00" occupancy="3.84" speed="15.62" harmonicMeanSpeed="14.82" length="3.41" nVehEntered="10"/>
+    <interval begin="0.00" end="60.00" id="loop_WB_2" nVehContrib="10" flow="600.00" occupancy="6.00" speed="16.09" harmonicMeanSpeed="15.40" length="5.27" nVehEntered="10"/>
+    <interval begin="0.00" end="60.00" id="loop_WB_3" nVehContrib="5" flow="300.00" occupancy="1.66" speed="18.33" harmonicMeanSpeed="18.18" length="3.66" nVehEntered="5"/>
+    <interval begin="60.00" end="120.00" id="loop_EB_1" nVehContrib="8" flow="480.00" occupancy="3.18" speed="15.76" harmonicMeanSpeed="15.37" length="3.70" nVehEntered="8"/>
+    <interval begin="60.00" end="120.00" id="loop_EB_2" nVehContrib="11" flow="660.00" occupancy="5.20" speed="15.09" harmonicMeanSpeed="14.48" length="4.15" nVehEntered="11"/>
+    <interval begin="60.00" end="120.00" id="loop_EB_3" nVehContrib="8" flow="480.00" occupancy="5.68" speed="11.72" harmonicMeanSpeed="8.58" length="3.41" nVehEntered="8"/>
+    <interval begin="60.00" end="120.00" id="loop_WB_1" nVehContrib="7" flow="420.00" occupancy="2.84" speed="16.78" harmonicMeanSpeed="16.16" length="3.91" nVehEntered="7"/>
+    <interval begin="60.00" end="120.00" id="loop_WB_2" nVehContrib="11" flow="660.00" occupancy="7.10" speed="13.61" harmonicMeanSpeed="11.23" length="3.93" nVehEntered="12"/>
+    <interval begin="60.00" end="120.00" id="loop_WB_3" nVehContrib="10" flow="600.00" occupancy="8.36" speed="10.52" harmonicMeanSpeed="7.05" length="3.90" nVehEntered="10"/>
+    <interval begin="120.00" end="133.50" id="loop_EB_1" nVehContrib="3" flow="800.00" occupancy="7.62" speed="10.96" harmonicMeanSpeed="10.93" length="3.80" nVehEntered="3"/>
+    <interval begin="120.00" end="133.50" id="loop_EB_2" nVehContrib="2" flow="533.33" occupancy="6.59" speed="10.66" harmonicMeanSpeed="10.47" length="4.65" nVehEntered="2"/>
+    <interval begin="120.00" end="133.50" id="loop_EB_3" nVehContrib="2" flow="533.33" occupancy="3.54" speed="14.30" harmonicMeanSpeed="14.29" length="3.40" nVehEntered="2"/>
+    <interval begin="120.00" end="133.50" id="loop_WB_1" nVehContrib="3" flow="800.00" occupancy="7.51" speed="11.17" harmonicMeanSpeed="11.14" length="3.80" nVehEntered="3"/>
+    <interval begin="120.00" end="133.50" id="loop_WB_2" nVehContrib="1" flow="266.67" occupancy="3.68" speed="9.25" harmonicMeanSpeed="9.25" length="4.60" nVehEntered="1"/>
+    <interval begin="120.00" end="133.50" id="loop_WB_3" nVehContrib="3" flow="800.00" occupancy="6.73" speed="10.29" harmonicMeanSpeed="10.06" length="3.00" nVehEntered="3"/>
+</detector>

@@ -1,0 +1,16 @@
+{
+ "scenario": "S4_smart_table",
+ "seed": 1,
+ "veh_trips": 3554,
+ "veh_delay_mean_s": 19.2,
+ "ped_trips": 387,
+ "ped_wait_mean_s": 20.4,
+ "ped_wait_p95_s": 42.5,
+ "red_light_crossers": 101,
+ "red_light_crossers_pct": 27.1,
+ "mean_speed_at_crossing_kmh": 21.9,
+ "conflicts_PET_lt_1_5s_per_h": 143.0,
+ "serious_conflicts_PET_lt_0_5s_per_h": 49.0,
+ "fatality_risk_weighted_conflicts_per_h": 0.591,
+ "sumo_collisions_logged": 12
+}

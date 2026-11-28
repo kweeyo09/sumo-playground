@@ -1,0 +1,8 @@
+<configuration>
+  <!-- Real street network imported from OpenStreetMap (Phaya Thai Road, Ratchathewi). Random demand for visual context only:
+       the calibrated scenario experiments run on the schematic corridor in ../sumo. -->
+  <input><net-file value="phaya_thai.net.xml"/><route-files value="veh.rou.xml,ped.rou.xml"/></input>
+  <time><begin value="0"/><end value="1800"/><step-length value="0.5"/></time>
+  <processing><pedestrian.model value="striping"/><time-to-teleport value="120"/></processing>
+  <gui_only><start value="true"/></gui_only>
+</configuration>

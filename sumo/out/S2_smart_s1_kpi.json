@@ -1,0 +1,16 @@
+{
+ "scenario": "S2_smart",
+ "seed": 1,
+ "veh_trips": 3568,
+ "veh_delay_mean_s": 18.0,
+ "ped_trips": 389,
+ "ped_wait_mean_s": 20.0,
+ "ped_wait_p95_s": 42.0,
+ "red_light_crossers": 114,
+ "red_light_crossers_pct": 30.7,
+ "mean_speed_at_crossing_kmh": 26.7,
+ "conflicts_PET_lt_1_5s_per_h": 180.0,
+ "serious_conflicts_PET_lt_0_5s_per_h": 55.0,
+ "fatality_risk_weighted_conflicts_per_h": 3.145,
+ "sumo_collisions_logged": 7
+}
