@@ -1,4 +1,37 @@
-# SafeCross BKK: a sensor-actuated crossing, tested in a SUMO digital twin
+# Safer, smoother Phaya Thai Road, Bangkok
+
+### 🌐 Live website: **https://kweeyo09.github.io/sumo-playground/**
+
+Two demos built on the SUMO traffic simulator. They use real traffic counts from Bangkok City Hall (BMA) for Jan–Oct 2026.
+
+| Demo | What it shows | Open it |
+|---|---|---|
+| 🚦 **Traffic Light Playground** | 4 crossroads in a row. It compares *today's lights*, *lights that look* (sensors) and *computer-planned lights* on extra time per car, unluckiest cars, stops, longest line, lines blocking the next crossroad, bus delay and people waiting to cross | [Website](https://kweeyo09.github.io/sumo-playground/corridor/web/index.html) · [code](corridor/) |
+| 🚸 **SafeCross** | One dangerous zebra crossing in 3D, before and after sensors, raised tables and signals, showing near-misses and people crossing on red | [Website](https://kweeyo09.github.io/sumo-playground/viewer/index.html) · [code](sumo/) |
+
+The website plays **recorded** simulation runs. For **live** SUMO and **driving a car from your phone**:
+
+```bash
+pip install eclipse-sumo traci
+cd corridor
+python server.py        # or double-click start_playground.bat
+# laptop: http://localhost:8000   phone (same Wi-Fi): the address printed in the window
+```
+
+**Headline result** (7–9 am rush, 4 crossroads, mean of 2 runs):
+
+| | Today's lights | Lights that look | Computer-planned |
+|---|---|---|---|
+| Extra time per car | 71 s | 48 s | **34 s** |
+| Unluckiest cars | 133 s | 103 s | **74 s** |
+| Bus running late | 114 s | **47 s** | 64 s |
+| Waiting to cross | **32 s** | 39 s | 33 s |
+
+**Data.** Traffic volumes and buses per hour come from the BMA crossroad counts in `Traffic volume data/`, using the nearest counted crossroads to Phaya Thai (Mor Leng, Makkasan, Pratunam, Din Daeng). Motorbikes (not counted by BMA) and pedestrian volumes are assumptions. See [`corridor/README.md`](corridor/README.md).
+
+---
+
+## SafeCross BKK: a sensor-actuated crossing, tested in a SUMO digital twin
 
 This project tests road changes at a dangerous Bangkok mid-block zebra crossing (Phaya Thai Road, Ratchathewi) before anything is built. It does that with a traffic simulation (Eclipse SUMO 1.28) and a real-time 3D viewer that can show a Gaussian splat of a real street behind the simulated traffic.
 
