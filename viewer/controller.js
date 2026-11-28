@@ -16,14 +16,22 @@
     fetch("/api/drive", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(drive) })
       .then(response => response.ok ? response.json() : response.json().then(data => { throw new Error(data.error || "Controller unavailable"); }))
       .then(state => {
-        if (!state.connected) return;
         connection.classList.add("connected");
-        connection.innerHTML = "<i></i> LINKED";
-        rideMessage.textContent = state.running ? "Inputs are reaching the SUMO motorcycle." : "Bridge linked. Start the simulation in the control room.";
+        const live = state.running && state.drive_available;
+        connection.innerHTML = live ? "<i></i> LIVE" : "<i></i> BRIDGE OK";
+        rideMessage.textContent = live
+          ? "Inputs are reaching the SUMO motorcycle."
+          : state.connected
+            ? "SUMO is connected. Start or resume the simulation in the control room."
+            : "Phone reached the bridge. Start the SUMO simulation in the control room.";
         const vehicle = (state.vehicles || []).find(item => item.id === state.phone_vehicle_id);
         speedValue.textContent = Number.isFinite(Number(vehicle?.speed)) ? Math.round(Number(vehicle.speed) * 3.6) : "—";
       })
-      .catch(() => {});
+      .catch(error => {
+        connection.classList.remove("connected");
+        connection.innerHTML = "<i></i> NO LINK";
+        rideMessage.textContent = `${error.message}. Open the phone URL shown in the control room; use the same Wi-Fi.`;
+      });
   }
 
   function setPedal(which, value) {
@@ -88,10 +96,14 @@
   });
 
   fetch("/api/state?include_network=0").then(response => response.json()).then(state => {
-    if (state.connected) {
-      connection.classList.add("connected");
-      connection.innerHTML = "<i></i> LINKED";
-      rideMessage.textContent = state.running ? "Inputs are reaching the SUMO motorcycle." : "Bridge linked. Start the simulation in the control room.";
-    }
-  }).catch(() => {});
+    connection.classList.add("connected");
+    connection.innerHTML = state.running && state.drive_available ? "<i></i> LIVE" : "<i></i> BRIDGE OK";
+    rideMessage.textContent = state.running && state.drive_available
+      ? "Inputs are reaching the SUMO motorcycle."
+      : "Phone reached the bridge. Start the SUMO simulation in the control room.";
+  }).catch(error => {
+    connection.classList.remove("connected");
+    connection.innerHTML = "<i></i> NO LINK";
+    rideMessage.textContent = `${error.message}. Open the phone URL shown in the control room; use the same Wi-Fi.`;
+  });
 })();

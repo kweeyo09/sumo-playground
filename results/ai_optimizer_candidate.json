@@ -1,0 +1,1047 @@
+{
+  "status": "no_candidate",
+  "reason": "No bounded-search timing candidate passed the held-out delay, queue, and spillback guardrails; the AI-optimized scenario is unavailable.",
+  "generated_at_utc": "2026-11-28T15:49:00+00:00",
+  "method": "Bounded offline SUMO coordination-offset search; deterministic grid search, not a learned or field controller.",
+  "network": "Phaya Thai Road OSM corridor: south crossing, Phaya Thai × Sri Ayutthaya, and Victory Monument.",
+  "demand": "Same BMA Mhorleng Oct 2026 proxy route file in all runs, split equally by corridor direction; 40% motorcycle share is imputed; no pedestrians.",
+  "simulation": {
+    "sumo_binary": "C:\\Program Files (x86)\\SUMO\\bin\\sumo.exe",
+    "end_s": 900,
+    "step_length_s": 0.5,
+    "search_seeds": [
+      1,
+      2
+    ],
+    "heldout_seeds": [
+      3
+    ],
+    "tested_cycle_s": 90,
+    "candidate_victory_offsets_s": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      75
+    ],
+    "searched_signal_groups": [
+      "joinedS_1388499761_2138802454",
+      "joinedS_1388522962_1395829411",
+      "joinedS_1689371215_957806334",
+      "joinedS_1689371225_1689371231"
+    ],
+    "unchanged": "Cycle and green durations, phase order, all yellow and all-red durations, central/south signal timing, route demand, seed, simulation duration, and SUMO configuration."
+  },
+  "objective_formula": "mean completed-trip timeLoss (s) + 0.25 × p95 completed-trip timeLoss (s); lower is better.",
+  "guardrail_definition": {
+    "search_objective_improves": "At least 1% below baseline objective on search seeds.",
+    "heldout_objective_improves": "Strictly below baseline on held-out seeds.",
+    "heldout_queue_not_worse": "Maximum observed junction queue is no more than baseline + 5 m.",
+    "heldout_spillback_not_worse": "Queue events at or above 80 m do not exceed baseline."
+  },
+  "baseline": {
+    "fixed_time": {
+      "train": {
+        "seeds": [
+          1,
+          2
+        ],
+        "runs": [
+          {
+            "completed_trips": 29,
+            "mean_delay_s": 153.266,
+            "p95_delay_s": 499.12,
+            "stops": 117,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 200.62,
+            "spillback_events": 3,
+            "queue_samples": 3180,
+            "objective": 278.046,
+            "seed": 1
+          },
+          {
+            "completed_trips": 33,
+            "mean_delay_s": 172.782,
+            "p95_delay_s": 381.79,
+            "stops": 155,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 198.26,
+            "spillback_events": 3,
+            "queue_samples": 2987,
+            "objective": 268.23,
+            "seed": 2
+          }
+        ],
+        "mean_delay_s": 163.024,
+        "p95_delay_s": 440.455,
+        "stops": 136,
+        "max_queue_m": 199.44,
+        "spillback_events": 3,
+        "bus_delay_s": null,
+        "completed_trips": 31,
+        "objective": 273.138,
+        "worst_queue_m": 200.62,
+        "worst_spillback_events": 3
+      },
+      "heldout": {
+        "seeds": [
+          3
+        ],
+        "runs": [
+          {
+            "completed_trips": 32,
+            "mean_delay_s": 195.344,
+            "p95_delay_s": 654.99,
+            "stops": 178,
+            "bus_delay_s": 71.82,
+            "bus_trips": 1,
+            "max_queue_m": 197.7,
+            "spillback_events": 3,
+            "queue_samples": 3273,
+            "objective": 359.091,
+            "seed": 3
+          }
+        ],
+        "mean_delay_s": 195.344,
+        "p95_delay_s": 654.99,
+        "stops": 178,
+        "max_queue_m": 197.7,
+        "spillback_events": 3,
+        "bus_delay_s": 71.82,
+        "completed_trips": 32,
+        "objective": 359.091,
+        "worst_queue_m": 197.7,
+        "worst_spillback_events": 3
+      }
+    },
+    "demand_responsive": {
+      "train": {
+        "seeds": [
+          1,
+          2
+        ],
+        "runs": [
+          {
+            "completed_trips": 152,
+            "mean_delay_s": 156.805,
+            "p95_delay_s": 268.68,
+            "stops": 906,
+            "bus_delay_s": 43.99,
+            "bus_trips": 1,
+            "max_queue_m": 82.81,
+            "spillback_events": 1,
+            "queue_samples": 1028,
+            "objective": 223.975,
+            "seed": 1
+          },
+          {
+            "completed_trips": 93,
+            "mean_delay_s": 122.584,
+            "p95_delay_s": 253.62,
+            "stops": 480,
+            "bus_delay_s": 195.32,
+            "bus_trips": 2,
+            "max_queue_m": 83.72,
+            "spillback_events": 1,
+            "queue_samples": 1631,
+            "objective": 185.989,
+            "seed": 2
+          }
+        ],
+        "mean_delay_s": 139.695,
+        "p95_delay_s": 261.15,
+        "stops": 693,
+        "max_queue_m": 83.265,
+        "spillback_events": 1,
+        "bus_delay_s": 119.655,
+        "completed_trips": 122.5,
+        "objective": 204.982,
+        "worst_queue_m": 83.72,
+        "worst_spillback_events": 1
+      },
+      "heldout": {
+        "seeds": [
+          3
+        ],
+        "runs": [
+          {
+            "completed_trips": 182,
+            "mean_delay_s": 156.58,
+            "p95_delay_s": 261.08,
+            "stops": 1040,
+            "bus_delay_s": 150.74,
+            "bus_trips": 3,
+            "max_queue_m": 82.17,
+            "spillback_events": 1,
+            "queue_samples": 855,
+            "objective": 221.85,
+            "seed": 3
+          }
+        ],
+        "mean_delay_s": 156.58,
+        "p95_delay_s": 261.08,
+        "stops": 1040,
+        "max_queue_m": 82.17,
+        "spillback_events": 1,
+        "bus_delay_s": 150.74,
+        "completed_trips": 182,
+        "objective": 221.85,
+        "worst_queue_m": 82.17,
+        "worst_spillback_events": 1
+      }
+    }
+  },
+  "evaluated_candidates": [
+    {
+      "cycle_s": 90,
+      "victory_offset_s": 15,
+      "timings": {
+        "cycle_s": 90,
+        "controllers": [
+          {
+            "tls_id": "joinedS_1388499761_2138802454",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 15,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1388522962_1395829411",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 15,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371215_957806334",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 15,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371225_1689371231",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 15,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_3144129322_3144129323_360167257_66269499",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              41,
+              41
+            ],
+            "offset_s": 0,
+            "clearance_durations_s": [
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      "train": {
+        "seeds": [
+          1,
+          2
+        ],
+        "runs": [
+          {
+            "completed_trips": 22,
+            "mean_delay_s": 179.836,
+            "p95_delay_s": 579.85,
+            "stops": 112,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 198.14,
+            "spillback_events": 3,
+            "queue_samples": 3204,
+            "objective": 324.798,
+            "seed": 1
+          },
+          {
+            "completed_trips": 20,
+            "mean_delay_s": 159.06,
+            "p95_delay_s": 227.7,
+            "stops": 83,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 197.83,
+            "spillback_events": 3,
+            "queue_samples": 3145,
+            "objective": 215.985,
+            "seed": 2
+          }
+        ],
+        "mean_delay_s": 169.448,
+        "p95_delay_s": 403.775,
+        "stops": 97.5,
+        "max_queue_m": 197.985,
+        "spillback_events": 3,
+        "bus_delay_s": null,
+        "completed_trips": 21,
+        "objective": 270.392,
+        "worst_queue_m": 198.14,
+        "worst_spillback_events": 3
+      },
+      "heldout": {
+        "seeds": [
+          3
+        ],
+        "runs": [
+          {
+            "completed_trips": 20,
+            "mean_delay_s": 183.28,
+            "p95_delay_s": 568.16,
+            "stops": 87,
+            "bus_delay_s": 225.05,
+            "bus_trips": 1,
+            "max_queue_m": 199.37,
+            "spillback_events": 4,
+            "queue_samples": 3318,
+            "objective": 325.32,
+            "seed": 3
+          }
+        ],
+        "mean_delay_s": 183.28,
+        "p95_delay_s": 568.16,
+        "stops": 87,
+        "max_queue_m": 199.37,
+        "spillback_events": 4,
+        "bus_delay_s": 225.05,
+        "completed_trips": 20,
+        "objective": 325.32,
+        "worst_queue_m": 199.37,
+        "worst_spillback_events": 4
+      },
+      "guardrails": {
+        "checks": {
+          "search_objective_improves": true,
+          "heldout_objective_improves": true,
+          "heldout_queue_not_worse": true,
+          "heldout_spillback_not_worse": false
+        },
+        "passed": false
+      }
+    },
+    {
+      "cycle_s": 90,
+      "victory_offset_s": 30,
+      "timings": {
+        "cycle_s": 90,
+        "controllers": [
+          {
+            "tls_id": "joinedS_1388499761_2138802454",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 30,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1388522962_1395829411",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 30,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371215_957806334",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 30,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371225_1689371231",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 30,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_3144129322_3144129323_360167257_66269499",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              41,
+              41
+            ],
+            "offset_s": 0,
+            "clearance_durations_s": [
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      "train": {
+        "seeds": [
+          1,
+          2
+        ],
+        "runs": [
+          {
+            "completed_trips": 19,
+            "mean_delay_s": 174.312,
+            "p95_delay_s": 592.35,
+            "stops": 82,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 199.97,
+            "spillback_events": 3,
+            "queue_samples": 3283,
+            "objective": 322.399,
+            "seed": 1
+          },
+          {
+            "completed_trips": 24,
+            "mean_delay_s": 219.875,
+            "p95_delay_s": 577.4,
+            "stops": 145,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 198.74,
+            "spillback_events": 4,
+            "queue_samples": 3147,
+            "objective": 364.225,
+            "seed": 2
+          }
+        ],
+        "mean_delay_s": 197.094,
+        "p95_delay_s": 584.875,
+        "stops": 113.5,
+        "max_queue_m": 199.355,
+        "spillback_events": 3.5,
+        "bus_delay_s": null,
+        "completed_trips": 21.5,
+        "objective": 343.312,
+        "worst_queue_m": 199.97,
+        "worst_spillback_events": 4
+      },
+      "heldout": {
+        "seeds": [
+          3
+        ],
+        "runs": [
+          {
+            "completed_trips": 21,
+            "mean_delay_s": 159.019,
+            "p95_delay_s": 567.74,
+            "stops": 96,
+            "bus_delay_s": 158.01,
+            "bus_trips": 1,
+            "max_queue_m": 199.68,
+            "spillback_events": 4,
+            "queue_samples": 3381,
+            "objective": 300.954,
+            "seed": 3
+          }
+        ],
+        "mean_delay_s": 159.019,
+        "p95_delay_s": 567.74,
+        "stops": 96,
+        "max_queue_m": 199.68,
+        "spillback_events": 4,
+        "bus_delay_s": 158.01,
+        "completed_trips": 21,
+        "objective": 300.954,
+        "worst_queue_m": 199.68,
+        "worst_spillback_events": 4
+      },
+      "guardrails": {
+        "checks": {
+          "search_objective_improves": false,
+          "heldout_objective_improves": true,
+          "heldout_queue_not_worse": true,
+          "heldout_spillback_not_worse": false
+        },
+        "passed": false
+      }
+    },
+    {
+      "cycle_s": 90,
+      "victory_offset_s": 45,
+      "timings": {
+        "cycle_s": 90,
+        "controllers": [
+          {
+            "tls_id": "joinedS_1388499761_2138802454",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 45,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1388522962_1395829411",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 45,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371215_957806334",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 45,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371225_1689371231",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 45,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_3144129322_3144129323_360167257_66269499",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              41,
+              41
+            ],
+            "offset_s": 0,
+            "clearance_durations_s": [
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      "train": {
+        "seeds": [
+          1,
+          2
+        ],
+        "runs": [
+          {
+            "completed_trips": 23,
+            "mean_delay_s": 200.66,
+            "p95_delay_s": 571.58,
+            "stops": 118,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 198.8,
+            "spillback_events": 4,
+            "queue_samples": 3364,
+            "objective": 343.555,
+            "seed": 1
+          },
+          {
+            "completed_trips": 23,
+            "mean_delay_s": 204.77,
+            "p95_delay_s": 392.06,
+            "stops": 140,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 200.47,
+            "spillback_events": 4,
+            "queue_samples": 3171,
+            "objective": 302.785,
+            "seed": 2
+          }
+        ],
+        "mean_delay_s": 202.715,
+        "p95_delay_s": 481.82,
+        "stops": 129,
+        "max_queue_m": 199.635,
+        "spillback_events": 4,
+        "bus_delay_s": null,
+        "completed_trips": 23,
+        "objective": 323.17,
+        "worst_queue_m": 200.47,
+        "worst_spillback_events": 4
+      },
+      "heldout": {
+        "seeds": [
+          3
+        ],
+        "runs": [
+          {
+            "completed_trips": 29,
+            "mean_delay_s": 167.174,
+            "p95_delay_s": 564.49,
+            "stops": 136,
+            "bus_delay_s": 139.47,
+            "bus_trips": 1,
+            "max_queue_m": 192.74,
+            "spillback_events": 3,
+            "queue_samples": 3135,
+            "objective": 308.297,
+            "seed": 3
+          }
+        ],
+        "mean_delay_s": 167.174,
+        "p95_delay_s": 564.49,
+        "stops": 136,
+        "max_queue_m": 192.74,
+        "spillback_events": 3,
+        "bus_delay_s": 139.47,
+        "completed_trips": 29,
+        "objective": 308.297,
+        "worst_queue_m": 192.74,
+        "worst_spillback_events": 3
+      },
+      "guardrails": {
+        "checks": {
+          "search_objective_improves": false,
+          "heldout_objective_improves": true,
+          "heldout_queue_not_worse": true,
+          "heldout_spillback_not_worse": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "cycle_s": 90,
+      "victory_offset_s": 60,
+      "timings": {
+        "cycle_s": 90,
+        "controllers": [
+          {
+            "tls_id": "joinedS_1388499761_2138802454",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 60,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1388522962_1395829411",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 60,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371215_957806334",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 60,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371225_1689371231",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 60,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_3144129322_3144129323_360167257_66269499",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              41,
+              41
+            ],
+            "offset_s": 0,
+            "clearance_durations_s": [
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      "train": {
+        "seeds": [
+          1,
+          2
+        ],
+        "runs": [
+          {
+            "completed_trips": 74,
+            "mean_delay_s": 376.72,
+            "p95_delay_s": 511.35,
+            "stops": 723,
+            "bus_delay_s": 478.15,
+            "bus_trips": 1,
+            "max_queue_m": 127.82,
+            "spillback_events": 3,
+            "queue_samples": 2775,
+            "objective": 504.558,
+            "seed": 1
+          },
+          {
+            "completed_trips": 23,
+            "mean_delay_s": 262.88,
+            "p95_delay_s": 580.63,
+            "stops": 147,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 191.75,
+            "spillback_events": 3,
+            "queue_samples": 3364,
+            "objective": 408.038,
+            "seed": 2
+          }
+        ],
+        "mean_delay_s": 319.8,
+        "p95_delay_s": 545.99,
+        "stops": 435,
+        "max_queue_m": 159.785,
+        "spillback_events": 3,
+        "bus_delay_s": 478.15,
+        "completed_trips": 48.5,
+        "objective": 456.298,
+        "worst_queue_m": 191.75,
+        "worst_spillback_events": 3
+      },
+      "heldout": {
+        "seeds": [
+          3
+        ],
+        "runs": [
+          {
+            "completed_trips": 23,
+            "mean_delay_s": 226.503,
+            "p95_delay_s": 591.87,
+            "stops": 121,
+            "bus_delay_s": 143.4,
+            "bus_trips": 1,
+            "max_queue_m": 198.72,
+            "spillback_events": 3,
+            "queue_samples": 3327,
+            "objective": 374.471,
+            "seed": 3
+          }
+        ],
+        "mean_delay_s": 226.503,
+        "p95_delay_s": 591.87,
+        "stops": 121,
+        "max_queue_m": 198.72,
+        "spillback_events": 3,
+        "bus_delay_s": 143.4,
+        "completed_trips": 23,
+        "objective": 374.471,
+        "worst_queue_m": 198.72,
+        "worst_spillback_events": 3
+      },
+      "guardrails": {
+        "checks": {
+          "search_objective_improves": false,
+          "heldout_objective_improves": false,
+          "heldout_queue_not_worse": true,
+          "heldout_spillback_not_worse": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "cycle_s": 90,
+      "victory_offset_s": 75,
+      "timings": {
+        "cycle_s": 90,
+        "controllers": [
+          {
+            "tls_id": "joinedS_1388499761_2138802454",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 75,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1388522962_1395829411",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 75,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371215_957806334",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 75,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_1689371225_1689371231",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              23,
+              23,
+              22,
+              22
+            ],
+            "offset_s": 75,
+            "clearance_durations_s": []
+          },
+          {
+            "tls_id": "joinedS_3144129322_3144129323_360167257_66269499",
+            "old_cycle_s": 90,
+            "new_cycle_s": 90,
+            "green_durations_s": [
+              41,
+              41
+            ],
+            "offset_s": 0,
+            "clearance_durations_s": [
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      "train": {
+        "seeds": [
+          1,
+          2
+        ],
+        "runs": [
+          {
+            "completed_trips": 21,
+            "mean_delay_s": 193.54,
+            "p95_delay_s": 577.17,
+            "stops": 98,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 198.13,
+            "spillback_events": 3,
+            "queue_samples": 3308,
+            "objective": 337.832,
+            "seed": 1
+          },
+          {
+            "completed_trips": 22,
+            "mean_delay_s": 209.296,
+            "p95_delay_s": 584.65,
+            "stops": 105,
+            "bus_delay_s": null,
+            "bus_trips": 0,
+            "max_queue_m": 199.88,
+            "spillback_events": 3,
+            "queue_samples": 3215,
+            "objective": 355.458,
+            "seed": 2
+          }
+        ],
+        "mean_delay_s": 201.418,
+        "p95_delay_s": 580.91,
+        "stops": 101.5,
+        "max_queue_m": 199.005,
+        "spillback_events": 3,
+        "bus_delay_s": null,
+        "completed_trips": 21.5,
+        "objective": 346.645,
+        "worst_queue_m": 199.88,
+        "worst_spillback_events": 3
+      },
+      "heldout": {
+        "seeds": [
+          3
+        ],
+        "runs": [
+          {
+            "completed_trips": 28,
+            "mean_delay_s": 201.272,
+            "p95_delay_s": 397.11,
+            "stops": 139,
+            "bus_delay_s": 141.09,
+            "bus_trips": 1,
+            "max_queue_m": 193.55,
+            "spillback_events": 3,
+            "queue_samples": 3033,
+            "objective": 300.549,
+            "seed": 3
+          }
+        ],
+        "mean_delay_s": 201.272,
+        "p95_delay_s": 397.11,
+        "stops": 139,
+        "max_queue_m": 193.55,
+        "spillback_events": 3,
+        "bus_delay_s": 141.09,
+        "completed_trips": 28,
+        "objective": 300.549,
+        "worst_queue_m": 193.55,
+        "worst_spillback_events": 3
+      },
+      "guardrails": {
+        "checks": {
+          "search_objective_improves": false,
+          "heldout_objective_improves": true,
+          "heldout_queue_not_worse": true,
+          "heldout_spillback_not_worse": true
+        },
+        "passed": false
+      }
+    }
+  ],
+  "winner": null,
+  "selected_network_file": null,
+  "comparison": {
+    "baseline": {
+      "mean_delay_s": 173.797,
+      "p95_delay_s": 511.967,
+      "stops": 150,
+      "max_queue_m": 198.86,
+      "spillback_events": 3,
+      "bus_delay_s": 71.82,
+      "completed_trips": 31.333,
+      "ped_wait_s": null,
+      "seed": [
+        1,
+        2,
+        3
+      ],
+      "status": "3-seed screening average · fixed-time generated by netconvert"
+    },
+    "responsive": {
+      "mean_delay_s": 145.323,
+      "p95_delay_s": 261.127,
+      "stops": 808.667,
+      "max_queue_m": 82.9,
+      "spillback_events": 1,
+      "bus_delay_s": 130.017,
+      "completed_trips": 142.333,
+      "ped_wait_s": null,
+      "seed": [
+        1,
+        2,
+        3
+      ],
+      "status": "3-seed screening average · SUMO actuated"
+    },
+    "ai_optimized": {
+      "mean_delay_s": null,
+      "p95_delay_s": null,
+      "stops": null,
+      "max_queue_m": null,
+      "spillback_events": null,
+      "bus_delay_s": null,
+      "ped_wait_s": null,
+      "completed_trips": null,
+      "seed": [
+        1,
+        2,
+        3
+      ],
+      "status": "not available · no candidate passed held-out guardrails"
+    }
+  },
+  "notes": [
+    "Trip delay summarizes completed trips only; queued or not-yet-departed demand remains a limitation of this short offline screen.",
+    "Queue output is an estimate from SUMO junction queue samples; 80 m is the prototype spillback threshold, not an as-built detector threshold.",
+    "The held-out seed reduces overfitting risk but does not establish statistical significance or field safety.",
+    "AI label in the demo means an offline bounded search candidate; no OpenAI API or learned model is used to set signals."
+  ]
+}

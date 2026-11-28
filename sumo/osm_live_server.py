@@ -37,6 +37,8 @@ if SUMO_TOOLS.is_dir() and str(SUMO_TOOLS) not in sys.path:
 
 DEFAULT_FIXED_NETWORK = PROJECT_DIR / "osm" / "phaya_thai_corridor_fixed.net.xml"
 DEFAULT_ACTUATED_NETWORK = PROJECT_DIR / "osm" / "phaya_thai_corridor_actuated.net.xml"
+DEFAULT_AI_NETWORK = PROJECT_DIR / "osm" / "phaya_thai_corridor_ai.net.xml"
+AI_REPORT_FILE = PROJECT_DIR / "results" / "ai_optimizer_candidate.json"
 DEFAULT_ROUTES = SUMO_DIR / "phaya_thai_corridor_bma.rou.xml"
 STEP_LENGTH = 0.5
 EXTEND_ROUTE_METRES = 0.0
@@ -85,6 +87,11 @@ SCENARIOS: dict[str, dict[str, str]] = {
         "network_env": "actuated",
         "controller": "actuated",
     },
+    "ai_optimized": {
+        "label": "Bounded simulation-search timing candidate",
+        "network_env": "ai",
+        "controller": "static",
+    },
 }
 PROPOSAL_REASON = (
     "The OSM network has no separate pedestrian walk/clearance phase or "
@@ -101,6 +108,14 @@ def _env_path(name: str, default: Path) -> Path:
     if not candidate.is_absolute():
         candidate = PROJECT_DIR / candidate
     return candidate.resolve()
+
+
+def _load_ai_report() -> dict[str, Any]:
+    try:
+        value = json.loads(AI_REPORT_FILE.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
 
 
 def _sumo_binary() -> str:
@@ -498,7 +513,10 @@ class SumoEngine:
             self.actuated_network = _env_path("SUMO_RESPONSIVE_NETWORK_FILE", self.fixed_network)
         else:
             self.actuated_network = _env_path("SUMO_RESPONSIVE_NETWORK_FILE", DEFAULT_ACTUATED_NETWORK)
+        self.ai_network = _env_path("SUMO_AI_NETWORK_FILE", DEFAULT_AI_NETWORK)
         self.route_file = _env_path("SUMO_ROUTE_FILE", DEFAULT_ROUTES)
+        self.ai_report = _load_ai_report()
+        self.ai_supported = self._ai_candidate_available()
         self.scenario = "baseline"
         self.seed = 1
         self.conn: Any = None
@@ -513,7 +531,12 @@ class SumoEngine:
         self.route_report: dict[str, Any] = {}
         self.route_tempdir: Path | None = None
         self.tripinfo_path: Path | None = None
-        self.results: dict[str, dict[str, Any]] = {}
+        comparison = self.ai_report.get("comparison", {})
+        self.results: dict[str, dict[str, Any]] = {
+            key: value for key, value in comparison.items()
+            if key in {"baseline", "responsive", "ai_optimized"}
+            and isinstance(value, dict)
+        } if isinstance(comparison, dict) else {}
         self.vehicles_departed = 0
         self.completed_trips = 0
         self.phone_vehicle_id: str | None = None
@@ -532,8 +555,23 @@ class SumoEngine:
         self.worker = threading.Thread(target=self._worker_loop, name="phaya-sumo-owner", daemon=True)
         self.worker.start()
 
+    def _ai_candidate_available(self) -> bool:
+        return (
+            self.ai_network.is_file()
+            and self.ai_report.get("status") == "selected"
+            and isinstance(self.ai_report.get("comparison"), dict)
+            and isinstance(self.ai_report.get("comparison", {}).get("ai_optimized"), dict)
+        )
+
     def _scenario_network(self, scenario: str) -> Path:
-        return self.actuated_network if scenario == "responsive" else self.fixed_network
+        if scenario == "responsive":
+            return self.actuated_network
+        if scenario == "ai_optimized":
+            return self.ai_network
+        return self.fixed_network
+
+    def _ai_reason(self) -> str:
+        return str(self.ai_report.get("reason") or "No guardrail-passing simulation-search candidate is available for this corridor.")
 
     def _config_error(self, scenario: str) -> str | None:
         network = self._scenario_network(scenario)
@@ -583,7 +621,7 @@ class SumoEngine:
             "scenarios": {
                 "baseline": {"supported": True},
                 "responsive": {"supported": True},
-                "ai_optimized": {"supported": False, "reason": "A bounded plan search is not yet available for this OSM corridor."},
+                "ai_optimized": {"supported": self.ai_supported, **({} if self.ai_supported else {"reason": self._ai_reason()})},
                 "proposal": {"supported": False, "reason": PROPOSAL_REASON},
             },
             "data_provenance": self._provenance(),
@@ -592,6 +630,80 @@ class SumoEngine:
         }
 
     def _provenance(self) -> dict[str, Any]:
+        reference = {
+            "id": "bma_mhorleng_2026-10-27_am",
+            "source": "Traffic volume data/Oct2026.xlsx",
+            "source_url": "https://traffic.bangkok.go.th/re_intersection/intersection/intersection.html",
+            "site": "Mhorleng intersection",
+            "date": "27 October 2026",
+            "period": "07:00–09:00",
+            "observed_total": 9653,
+            "classes": {
+                "passenger_cars": 7338,
+                "vans_pickups": 2016,
+                "large_buses": 148,
+                "trucks": 86,
+                "three_wheelers": 65,
+            },
+            "motorcycles_imputed": 6435,
+            "site_match": False,
+            "note": "Proxy profile only; the Mhorleng count site is about 880 m from the nearest modeled signal. Motorcycles are imputed, not observed.",
+        }
+        bma_2021_source = "https://traffic.bangkok.go.th/TrafficINFO/TrafficStat/015.pdf"
+        bma_2021_profiles = [
+            {
+                "id": "bma_2021_victory_inbound_am",
+                "source": "BMA 2021 intersection traffic-count report, p. 52",
+                "source_url": bma_2021_source,
+                "site": "Victory Monument · inbound (#213)",
+                "date": "5 November 2021",
+                "period": "07:00–09:00",
+                "observed_total": 13990,
+                "classes": {"passenger_cars": 10869, "vans_pickups": 2328, "large_buses": 600, "small_buses": 109, "trucks": 53, "three_wheelers": 31},
+                "motorcycles_imputed": None,
+                "site_match": False,
+                "note": "Historical BMA count reference, not calibrated model input. Aggregate approach count; no motorcycle or pedestrian class and no signal timings.",
+            },
+            {
+                "id": "bma_2021_victory_outbound_am",
+                "source": "BMA 2021 intersection traffic-count report, p. 53",
+                "source_url": bma_2021_source,
+                "site": "Victory Monument · outbound (#214)",
+                "date": "5 November 2021",
+                "period": "07:00–09:00",
+                "observed_total": 9938,
+                "classes": {"passenger_cars": 7610, "vans_pickups": 1639, "large_buses": 500, "small_buses": 95, "trucks": 33, "three_wheelers": 61},
+                "motorcycles_imputed": None,
+                "site_match": False,
+                "note": "Historical BMA count reference, not calibrated model input. Aggregate approach count; no motorcycle or pedestrian class and no signal timings.",
+            },
+            {
+                "id": "bma_2021_phaya_thai_sri_ayutthaya_am",
+                "source": "BMA 2021 intersection traffic-count report, p. 59",
+                "source_url": bma_2021_source,
+                "site": "Phaya Thai Road × Sri Ayutthaya Road (#240)",
+                "date": "8–9 December 2021 (approach/date mapping unclear)",
+                "period": "07:00–09:00",
+                "observed_total": 18839,
+                "classes": {"passenger_cars": 15493, "vans_pickups": 2918, "large_buses": 194, "small_buses": 28, "trucks": 105, "three_wheelers": 101},
+                "motorcycles_imputed": None,
+                "site_match": False,
+                "note": "Historical BMA count reference, not calibrated model input. PDF date markers are not clearly tied to this approach; counts are aggregate, with no motorcycle or pedestrian class or signal timings.",
+            },
+            {
+                "id": "bma_2021_phaya_thai_ratchathewi_phetchaburi_am",
+                "source": "BMA 2021 intersection traffic-count report, p. 60",
+                "source_url": bma_2021_source,
+                "site": "Phaya Thai Road × Ratchathewi / Phetchaburi (#246)",
+                "date": "16–17 December 2021 (approach/date mapping unclear)",
+                "period": "07:00–09:00",
+                "observed_total": 16177,
+                "classes": {"passenger_cars": 12950, "vans_pickups": 2622, "large_buses": 340, "small_buses": 22, "trucks": 121, "three_wheelers": 122},
+                "motorcycles_imputed": None,
+                "site_match": False,
+                "note": "Historical BMA count reference, not calibrated model input. PDF date markers are not clearly tied to this approach; counts are aggregate, with no motorcycle or pedestrian class or signal timings.",
+            },
+        ]
         return {
             "live_sensor_data": False,
             "vehicle_demand": "Historical BMA Mhorleng counts from 27 Oct 2026 (07:00–09:00), used as stochastic simulated flows.",
@@ -600,25 +712,8 @@ class SumoEngine:
             "pedestrians": "No pedestrian count or person flows are included; pedestrian wait metrics are unavailable.",
             "signal_plan": "Static/actuated phases are generated by netconvert from OSM geometry/tags; they are not measured signal timings.",
             "route_allocation": "Observed Mhorleng totals are split evenly between two full corridor directions. This is an assumption because the count site is not on this corridor.",
-            "reference": {
-                "id": "bma_mhorleng_2026-10-27_am",
-                "source": "Traffic volume data/Oct2026.xlsx",
-                "source_url": "https://traffic.bangkok.go.th/re_intersection/intersection/intersection.html",
-                "site": "Mhorleng intersection",
-                "date": "27 October 2026",
-                "period": "07:00–09:00",
-                "observed_total": 9653,
-                "classes": {
-                    "passenger_cars": 7338,
-                    "vans_pickups": 2016,
-                    "large_buses": 148,
-                    "trucks": 86,
-                    "three_wheelers": 65,
-                },
-                "motorcycles_imputed": 6435,
-                "site_match": False,
-                "note": "Proxy profile only; the Mhorleng count site is about 880 m from the nearest modeled signal. Motorcycles are imputed, not observed.",
-            },
+            "reference": reference,
+            "reference_profiles": [reference, *bma_2021_profiles],
             "public_alternatives": [
                 {
                     "title": "BMA monthly intersection traffic-volume archive",
@@ -655,7 +750,7 @@ class SumoEngine:
         state["scenarios"] = {
             "baseline": {"supported": True},
             "responsive": {"supported": True},
-            "ai_optimized": {"supported": False, "reason": "A bounded plan search is not yet available for this OSM corridor."},
+            "ai_optimized": {"supported": self.ai_supported, **({} if self.ai_supported else {"reason": self._ai_reason()})},
             "proposal": {"supported": False, "reason": PROPOSAL_REASON},
         }
         state["results"] = json.loads(json.dumps(self.results))
@@ -679,10 +774,12 @@ class SumoEngine:
         if action not in {"start", "pause", "resume", "reset", "scenario"}:
             raise ValueError("action must be start, pause, resume, reset, or scenario")
         scenario = values.get("scenario")
-        if scenario is not None and scenario not in {"baseline", "responsive", "proposal"}:
-            raise ValueError("scenario must be baseline, responsive, or proposal")
+        if scenario is not None and scenario not in {"baseline", "responsive", "ai_optimized", "proposal"}:
+            raise ValueError("scenario must be baseline, responsive, ai_optimized, or proposal")
         if scenario == "proposal":
             raise RuntimeError(PROPOSAL_REASON)
+        if scenario == "ai_optimized" and not self.ai_supported:
+            raise RuntimeError(self._ai_reason())
         seed_value = values.get("seed", self.seed)
         if isinstance(seed_value, bool) or not isinstance(seed_value, (int, float)) or int(seed_value) < 1:
             raise ValueError("seed must be a positive integer")
@@ -1193,6 +1290,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             self._json(200, self.engine.get_state(include_network=include_network))
             return
         if path == "/api/health":
+            bind_host, bind_port = self.server.server_address[:2]
             self._json(200, {
                 "ok": not bool(self.engine.error),
                 "python": sys.version.split()[0],
@@ -1201,6 +1299,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                 "traci_imported": traci is not None,
                 "sumo_binary": self.engine.binary,
                 "configuration_error": self.engine.error,
+                "listen_address": f"{bind_host}:{bind_port}",
+                "phone_url": _phone_controller_url(str(bind_host), int(bind_port)),
             })
             return
         if path == "/":
@@ -1269,13 +1369,20 @@ class BridgeHTTPServer(ThreadingHTTPServer):
         self.engine = engine
 
 
-def _local_ipv4() -> str:
+def _local_ipv4() -> str | None:
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             sock.connect(("192.0.2.1", 80))
             return sock.getsockname()[0]
     except OSError:
-        return "127.0.0.1"
+        return None
+
+
+def _phone_controller_url(bind_host: str, port: int) -> str | None:
+    if bind_host in {"127.0.0.1", "localhost", "::1"}:
+        return None
+    host = _local_ipv4() if bind_host in {"0.0.0.0", "::"} else bind_host
+    return f"http://{host}:{port}/controller.html" if host else None
 
 
 def main() -> None:
@@ -1286,7 +1393,8 @@ def main() -> None:
     engine = SumoEngine(_sumo_binary())
     server = BridgeHTTPServer((args.host, args.port), engine)
     print(f"Control room: http://127.0.0.1:{args.port}/control-room.html")
-    print(f"Phone controller: http://{_local_ipv4()}:{args.port}/controller.html")
+    phone_url = _phone_controller_url(args.host, args.port)
+    print(f"Phone controller: {phone_url or 'unavailable (server is loopback-only or no IPv4 interface was found)'}")
     print(f"Health: http://127.0.0.1:{args.port}/api/health")
     if engine.error:
         print(f"Setup status: {engine.error}")

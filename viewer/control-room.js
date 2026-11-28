@@ -22,7 +22,7 @@
     note: "Proxy demand only; count site is about 880 m from the nearest modeled vehicle signal."
   };
   const colors = { red: "red", amber: "amber", green: "green", f: "red", r: "red", y: "amber", g: "green" };
-  let connected = false, lastState = null, lastPollAt = 0, selectedScenario = "baseline", showReference = true, dragTarget = null;
+  let connected = false, lastState = null, lastPollAt = 0, selectedScenario = "baseline", selectedReference = localReference.id, referenceOptionsKey = "", dragTarget = null;
   let cachedNetwork = null;
   let cachedStaticMap = { key: null, project: null, signalPositions: [], schematicSignal: null };
   let lastSignalMapKey = null, lastAgentMapKey = null;
@@ -151,30 +151,27 @@
 
   function updateReference(provenance, metrics={}, simTime=0) {
     const results = $("reference-results");
-    const supplied = provenance.reference_profile || provenance.reference;
-    const ref = supplied && supplied.observed_total != null ? supplied : localReference;
-    results.hidden = !showReference;
-    $("reference-visible").checked = showReference;
-    if (!showReference) return;
+    const sourceSelect = $("reference-source");
+    const rawProfiles = Array.isArray(provenance.reference_profiles)
+      ? provenance.reference_profiles
+      : [provenance.reference || localReference];
+    const profiles = rawProfiles.filter(profile => profile && profile.id != null);
+    const availableProfiles = profiles.length ? profiles : [localReference];
+    if (!availableProfiles.some(profile => String(profile.id) === String(selectedReference))) selectedReference = String(availableProfiles[0].id);
+    updateReferenceOptions(availableProfiles);
+    sourceSelect.value = String(selectedReference);
+    const ref = availableProfiles.find(profile => String(profile.id) === String(selectedReference)) || localReference;
+    results.hidden = false;
     $("reference-total").textContent = count(ref.observed_total);
-    const classes = ref.classes || {};
-    $("reference-cars").textContent = count(classes.passenger_cars);
-    $("reference-vans").textContent = count(classes.vans_pickups);
-    $("reference-buses").textContent = count(classes.large_buses);
-    const otherCount = classes.trucks == null || classes.three_wheelers == null ? null : Number(classes.trucks) + Number(classes.three_wheelers);
-    $("reference-other").textContent = count(otherCount);
-    const imputed = ref.motorcycles_imputed;
-    document.querySelector(".reference-breakdown .imputed b").textContent = imputed == null ? "Not reported" : count(imputed);
-    document.querySelector(".reference-breakdown .imputed small").textContent = imputed == null ? "Motorcycles · no count" : "Motorcycles · imputed";
-    const isLocalReference = ref === localReference;
+    renderReferenceClasses(ref.classes, ref.motorcycles_imputed);
     const referenceMeta = [ref.site, ref.date, ref.period].filter(Boolean).join(" · ");
-    $("reference-description").textContent = referenceMeta || (isLocalReference ? "Historical BMA count profile" : "Profile details not supplied");
-    $("reference-source-label").textContent = `Source: ${ref.source || (isLocalReference ? localReference.source : "Not supplied")}`;
+    $("reference-description").textContent = referenceMeta || "Profile details not supplied";
+    $("reference-source-label").textContent = `Source: ${ref.source || "Not supplied"}`;
     const sourceUrl = safeHttpsUrl(ref.source_url);
     const sourceLink = $("reference-source-link");
     sourceLink.href = sourceUrl || "#";
     sourceLink.hidden = !sourceUrl;
-    $("reference-match").textContent = ref.site_match === true ? "MATCHED SITE" : (ref.note || (isLocalReference ? localReference.note : "Site match not confirmed."));
+    $("reference-match").textContent = ref.site_match === true ? (ref.note || "SITE MATCH REPORTED") : (ref.note || (ref.site_match === false ? "Proxy profile · not matched to the modeled junction." : "Site match not confirmed."));
     $("reference-match").classList.toggle("matched", ref.site_match === true);
     $("reference-match").classList.toggle("caution", ref.site_match !== true);
     const departed = metrics.vehicles_departed;
@@ -184,8 +181,56 @@
     $("model-completed").textContent = count(completed);
     $("model-active").textContent = count(active);
     $("model-window").textContent = `Current SUMO run · ${fmtTime(simTime)} simulated`;
-    $("reference-caveat").textContent = `Observed profile: ${ref.period || "two-hour count"} at ${ref.site || "a nearby site"}. SUMO values cover this run only (${fmtTime(simTime)} simulated). Match the site, demand and time window before comparing volumes; this is not a calibrated delay comparison.`;
+    const matchNote = ref.site_match === true ? "The profile reports a site match." : ref.site_match === false ? "This is a proxy, not a matched junction profile." : "The site match is unverified.";
+    $("reference-caveat").textContent = `Observed profile: ${ref.period || "time window not supplied"} at ${ref.site || "site not supplied"}. ${matchNote} SUMO values cover this run only (${fmtTime(simTime)} simulated). Match demand and time window before comparing volumes; this is not a calibrated delay comparison.`;
     updatePublicAlternatives(provenance.public_alternatives);
+  }
+
+  function updateReferenceOptions(profiles) {
+    const key = profiles.map(profile => [profile.id,profile.site,profile.date,profile.period,profile.site_match].join("|")).join(";");
+    if (key === referenceOptionsKey) return;
+    const select = $("reference-source");
+    select.replaceChildren();
+    for (const profile of profiles) {
+      const option = document.createElement("option");
+      option.value = String(profile.id);
+      option.textContent = [profile.site,profile.date,profile.period,profile.site_match === false ? "proxy / unmatched" : profile.site_match == null ? "match unverified" : ""].filter(Boolean).join(" · ");
+      select.append(option);
+    }
+    referenceOptionsKey = key;
+  }
+
+  function renderReferenceClasses(classes, motorcyclesImputed) {
+    const container = $("reference-breakdown");
+    container.replaceChildren();
+    const labels = {
+      passenger_cars: "Passenger cars", cars: "Cars", vans_pickups: "Vans / pickups",
+      large_buses: "Large buses", small_buses: "Small buses", buses: "Buses", trucks: "Trucks",
+      three_wheelers: "Three-wheelers", motorcycles: "Motorcycles"
+    };
+    const entries = classes && typeof classes === "object" ? Object.entries(classes) : [];
+    for (const [key,value] of entries) {
+      const item = document.createElement("span");
+      const number = document.createElement("b");
+      const label = document.createElement("small");
+      number.textContent = count(value);
+      label.textContent = labels[key] || key.replaceAll("_", " ");
+      item.append(number,label);
+      container.append(item);
+    }
+    const item = document.createElement("span");
+    item.className = "imputed";
+    const number = document.createElement("b");
+    const label = document.createElement("small");
+    number.textContent = motorcyclesImputed == null ? "—" : count(motorcyclesImputed);
+    label.textContent = motorcyclesImputed == null ? "Motorcycles · no count" : "Motorcycles · imputed";
+    item.append(number,label);
+    container.append(item);
+    if (!entries.length) {
+      const unavailable = document.createElement("small");
+      unavailable.textContent = "Vehicle class breakdown unavailable";
+      container.append(unavailable);
+    }
   }
 
   function safeHttpsUrl(value) {
@@ -214,12 +259,12 @@
     const rows = Object.entries(scenarios).map(([id, name]) => {
       const r = results[id];
       const status = r?.status || (r ? "Recorded" : lastState?.scenarios?.[id]?.supported === false ? "Not supported" : "Not run");
-      const values = r ? [numeric(r.mean_delay_s), numeric(r.p95_delay_s), count(r.stops), numeric(r.max_queue_m), count(r.spillback_events), numeric(r.bus_delay_s), numeric(r.ped_wait_s)] : ["—","—","—","—","—","—","—"];
+      const values = r ? [numeric(r.mean_delay_s), numeric(r.p95_delay_s), count(r.completed_trips), count(r.stops), numeric(r.max_queue_m), count(r.spillback_events), numeric(r.bus_delay_s), numeric(r.ped_wait_s)] : ["—","—","—","—","—","—","—","—"];
       return `<tr><td>${esc(name)}</td>${values.map(value=>`<td>${value}</td>`).join("")}<td>${esc(status)}</td></tr>`;
     }).join("");
     $("compare-body").innerHTML = rows;
-    const recorded = Object.values(results).filter(result=>result && result.status !== "running").length;
-    $("compare-status").textContent = recorded ? `${recorded} POLICY RUN${recorded === 1 ? "" : "S"} RECORDED` : "NO RUNS RECORDED";
+    const recorded = Object.values(results).filter(result=>result && result.mean_delay_s != null).length;
+    $("compare-status").textContent = recorded ? `${recorded} POLICY SUMMARIES` : "NO SUMMARIES RECORDED";
   }
 
   function drawNetwork(network, vehicles, pedestrians, phoneVehicleId, signal) {
@@ -334,6 +379,25 @@
     } catch(e) { setOffline(`${e.message}. Open this page through the local live server.`); }
   }
 
+  async function loadPhoneAddress() {
+    const link = $("phone-link");
+    const address = $("phone-address");
+    try {
+      const response = await fetch(`${API}/api/health`, { cache:"no-store" });
+      if (!response.ok) throw new Error(`Local bridge returned ${response.status}`);
+      const health = await response.json();
+      if (health.phone_url) {
+        link.href = health.phone_url;
+        address.textContent = `Same Wi-Fi · open on phone: ${health.phone_url}`;
+        link.title = `Open this URL on your phone: ${health.phone_url}`;
+      } else {
+        address.textContent = "Phone URL unavailable · bridge is loopback-only or no Wi-Fi IPv4 found.";
+      }
+    } catch {
+      address.textContent = "Start the local bridge to get the phone URL.";
+    }
+  }
+
   els.start.addEventListener("click", () => command("start", {scenario:selectedScenario, seed:Number($("seed-input").value)||1}));
   els.pause.addEventListener("click", () => command(lastState?.running ? "pause" : "resume"));
   els.reset.addEventListener("click", () => command("reset", {scenario:selectedScenario, seed:Number($("seed-input").value)||1}));
@@ -343,14 +407,15 @@
     document.querySelectorAll("[data-scenario]").forEach(b=>b.classList.toggle("selected",b===button));
     if(connected) command("scenario",{scenario:selectedScenario,seed:Number($("seed-input").value)||1});
   }));
-  $("reference-visible").addEventListener("change", event => {
-    showReference = event.target.checked;
+  $("reference-source").addEventListener("change", event => {
+    selectedReference = event.target.value;
     updateReference(lastState?.data_provenance || {}, lastState?.metrics || {}, lastState?.sim_time);
   });
   $("fit-button").addEventListener("click",()=>els.map.setAttribute("viewBox","0 0 1000 560"));
   window.addEventListener("beforeunload",()=>{ if(dragTarget) postDrive({steer:0,throttle:0,brake:1}); });
   async function postDrive(input){try{await fetch(`${API}/api/drive`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});}catch{}}
   window.SafeCrossControl={postDrive, getState:()=>lastState};
+  loadPhoneAddress();
   poll();
   setInterval(poll,500);
 })();
