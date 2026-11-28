@@ -9,6 +9,15 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from engine import Engine
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+def load_env(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")):
+    """Read KEY=value lines from corridor/.env (git-ignored) so the API key never lives in code."""
+    if not os.path.exists(path): return
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1); os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+load_env()
 WEB = os.path.join(HERE, "web")
 PORT = int(os.environ.get("PORT", 8000))
 
@@ -49,24 +58,32 @@ sim = None
 #   Windows:  set OPENAI_API_KEY=sk-...   then   python server.py
 # Without a key, the page falls back to a built-in explanation.
 PLAN_NAMES = {"today": "Today's lights (fixed timer)", "responsive": "Lights that look (sensors)", "ai": "Computer-planned lights (searched timings)"}
-def explain(plan, level, metrics):
+HISTORY = []          # last few metric snapshots, so the analyst can see trends
+def explain(plan, level, metrics, crossroads=None, question=None):
     key = os.environ.get("OPENAI_API_KEY")
     if not key: return None
     try: compare = json.load(open(os.path.join(WEB, "data", "compare.json")))
     except Exception: compare = {}
-    prompt = (f"You explain a traffic simulation of 4 crossroads on Phaya Thai Road, Bangkok, to a 5-year-old and to judges at a hackathon. "
-              f"Plan now running: {PLAN_NAMES.get(plan, plan)}. Time of day: {level}. Live numbers so far: {json.dumps(metrics)}. "
-              f"Recorded comparison of all plans: {json.dumps(compare.get('today', {}).get(level))} (today), "
-              f"{json.dumps(compare.get('responsive', {}).get(level))} (lights that look), {json.dumps(compare.get('ai', {}).get(level))} (computer-planned). "
-              "In 3 short sentences with no jargon: say what is happening, which plan helps cars, buses and people most, and one trade-off. Use the numbers.")
-    body = json.dumps({"model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), "messages": [{"role": "user", "content": prompt}], "max_tokens": 180}).encode()
+    HISTORY.append({"minutes": metrics.get("minutes"), "avg_delay_s": metrics.get("avg_delay_s"), "max_queue_m": metrics.get("max_queue_m"),
+                    "avg_speed_kmh": metrics.get("avg_speed_kmh")}); del HISTORY[:-6]
+    system = ("You are a friendly Bangkok traffic engineer narrating a live SUMO simulation of 4 crossroads on Phaya Thai Road "
+              "to hackathon judges and children. Plain words, no jargon, short sentences, always quote numbers. "
+              "Traffic volumes come from Bangkok City Hall (BMA) counts; motorbikes and pedestrian numbers are estimates.")
+    ctx = {"plan_running": PLAN_NAMES.get(plan, plan), "time_of_day": {"am": "7-9 am rush", "day": "daytime", "pm": "5-7 pm rush"}.get(level, level),
+           "live_scores_so_far": metrics, "recent_trend": HISTORY, "each_crossroad_right_now": crossroads,
+           "recorded_comparison_same_time_of_day": {k: compare.get(k, {}).get(level) for k in ("today", "responsive", "ai")}}
+    ask = question or ("In 3 short sentences: what is happening right now, which crossroad is worst and why, "
+                       "and one change to the lights that would help. Mention cars, buses or people where relevant.")
+    body = json.dumps({"model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), "max_tokens": 220,
+                       "messages": [{"role": "system", "content": system},
+                                    {"role": "user", "content": "Live data:\n" + json.dumps(ctx) + "\n\nQuestion: " + ask[:400]}]}).encode()
     req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=body,
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r)["choices"][0]["message"]["content"].strip()
     except Exception as e:
-        print("OpenAI explain failed:", e); return None
+        print("OpenAI analysis failed:", e); return None
 
 def lan_ip():
     try:
@@ -85,7 +102,10 @@ class H(SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         if u.path == "/api/state": return self.send_json(sim.state())
         if u.path == "/api/explain":
-            st = sim.state(); return self.send_json({"text": explain(st["plan"], st["level"], st["metrics"])})
+            st = sim.state()
+            with sim.lock: cr = sim.eng.crossroads()
+            return self.send_json({"text": explain(st["plan"], st["level"], st["metrics"], cr, q.get("q")),
+                                   "ai": bool(os.environ.get("OPENAI_API_KEY"))})
         if u.path in ("/phone", "/p"):
             self.send_response(302); self.send_header("Location", "/phone.html"); self.end_headers(); return
         if u.path == "/api/info": return self.send_json({"phone_url": f"http://{lan_ip()}:{PORT}/phone.html"})
@@ -113,5 +133,5 @@ if __name__ == "__main__":
     sim = Sim()
     print(f"\n  Traffic Light Playground running.\n  Laptop:  http://localhost:{PORT}\n  Phone:   http://{lan_ip()}:{PORT}/phone   (same Wi-Fi, or scan the QR code on the laptop screen)")
     print("  If Windows asks about the firewall, click Allow.")
-    print("  AI explanations:", "ON (OPENAI_API_KEY found)" if os.environ.get("OPENAI_API_KEY") else "off (set OPENAI_API_KEY to turn on)", "\n")
+    print("  AI explanations:", "ON (OPENAI_API_KEY found)" if os.environ.get("OPENAI_API_KEY") else "off (add OPENAI_API_KEY=... to corridor/.env to turn on)", "\n")
     ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

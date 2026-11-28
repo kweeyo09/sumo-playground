@@ -181,6 +181,19 @@ class Engine:
             lights[tl] = [col(main), col(side), "g" if (s[19] == "G" or s[21] == "G") else "r"]
         return {"t": round(c.simulation.getTime(), 1), "v": vs, "p": ps, "l": lights}
 
+    def crossroads(self):
+        """Per-crossroad snapshot in plain terms: cars stopped on each approach and the light colours."""
+        c = self.c; out = {}
+        appr = {"J1": ("WJ1", "J2J1", "N1J1", "S1J1"), "J2": ("J1J2", "J3J2", "N2J2", "S2J2"),
+                "J3": ("J2J3", "J4J3", "N3J3", "S3J3"), "J4": ("J3J4", "EJ4", "N4J4", "S4J4")}
+        for i, (tl, (w, e, n, s_)) in enumerate(appr.items(), 1):
+            st_ = c.trafficlight.getRedYellowGreenState(tl)
+            out[f"crossroad_{i}"] = {"cars_stopped_from_west": c.edge.getLastStepHaltingNumber(w), "cars_stopped_from_east": c.edge.getLastStepHaltingNumber(e),
+                                     "cars_stopped_side_north": c.edge.getLastStepHaltingNumber(n), "cars_stopped_side_south": c.edge.getLastStepHaltingNumber(s_),
+                                     "main_road_light": "green" if any(x in st_[4:9] for x in "Gg") else "red/amber",
+                                     "people_waiting": sum(1 for p in c.person.getIDList() if c.person.getWaitingTime(p) > 0 and c.person.getRoadID(p).startswith(f":{tl}"))}
+        return out
+
     def close(self): self.c.close()
 
 # free-flow times (s) for metric 'delay'

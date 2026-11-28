@@ -45,7 +45,12 @@
   .qr svg { display:block; width:148px; height:148px; }
   .help { margin-top:8px; font-size:13px; color:var(--mut); } .help summary { cursor:pointer; color:var(--txt); }
   .help ol { padding-left:18px; margin:6px 0 0; }
-  .explain { width:100%; margin-top:12px; }
+  .explain { width:100%; margin-top:8px; }
+  .analyst { background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md); padding:10px; }
+  .arow { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; color:var(--mut); }
+  .auto { display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .ask { display:flex; gap:6px; } .ask input { flex:1; min-width:0; background:var(--bg); color:var(--txt); border:1px solid var(--line);
+         border-radius:var(--r-sm); padding:10px; font:inherit; font-size:14px; } .ask .btn { padding:10px 12px; }
   .explainOut { margin-top:8px; background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md); padding:10px 12px; font-size:14px; }
   #mapwrap { position:relative; background:#0f141d; border:1px solid var(--line); border-radius:var(--r-md); overflow:hidden; }
   #map { width:100%; height:100%; display:block; }
@@ -112,8 +117,15 @@
           <li>Venue Wi-Fi often blocks this. Turn on your <b>phone's hotspot</b>, connect the laptop to it, restart the server, then scan again.</li>
         </ol></details>
     </div>
-    <button class="btn explain" id="explain">🗣️ Explain what's happening</button>
-    <div id="explainOut" class="explainOut" hidden></div>
+    <p class="step" style="margin-top:16px">4 · Ask the traffic analyst</p>
+    <div class="analyst">
+      <div class="arow"><span id="aiBadge" class="badge rec">BUILT-IN</span>
+        <label class="auto"><input type="checkbox" id="autoAI"> Update every 30 s</label></div>
+      <form id="askForm" class="ask"><input id="askQ" placeholder="e.g. Why is crossroad 2 so busy?" aria-label="Ask a question about the traffic">
+        <button class="btn" type="submit">Ask</button></form>
+      <button class="btn explain" id="explain">🗣️ What's happening right now?</button>
+      <div id="explainOut" class="explainOut" aria-live="polite" hidden></div>
+    </div>
   </aside>
 
   <div id="mapwrap">
@@ -218,11 +230,15 @@ $("restart").onclick = () => { if (live) api(`/api/cmd?do=restart&plan=${plan}`)
 $("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $("spd").textContent = `Speed ${speed}×`; if (live) api(`/api/cmd?speed=${speed}`); };
 $("vAll").onclick = () => view = "all"; $("vJ").onclick = () => view = "junction"; $("vYou").onclick = () => view = "you";
 document.addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); $("play").click(); } const n = "123".indexOf(e.key); if (n >= 0) setPlan(PLANS[n].id); });
-$("explain").onclick = async () => {
+async function analyse(question) {
   const out = $("explainOut"); out.hidden = false; out.textContent = "Thinking…";
-  const r = live ? await api(`/api/explain?plan=${plan}&level=${level}`) : null;
-  out.textContent = r?.text || localExplain();
-};
+  const r = live ? await api(`/api/explain${question ? "?q=" + encodeURIComponent(question) : ""}`) : null;
+  if (r?.ai) { $("aiBadge").className = "badge live"; $("aiBadge").textContent = "CHATGPT · LIVE"; }
+  out.textContent = r?.text || (question && !live ? "Questions need the laptop server with an OpenAI key. " : "") + localExplain();
+}
+$("explain").onclick = () => analyse();
+$("askForm").onsubmit = e => { e.preventDefault(); const q = $("askQ").value.trim(); if (q) analyse(q); };
+setInterval(() => { if ($("autoAI").checked && running) analyse(); }, 30000);
 function localExplain() {
   const C = window.COMPARE || {}, m = C[plan]?.[level], t = C.today?.[level]; if (!m || !t) return "Press Start to see the traffic move.";
   const name = PLANS.find(p => p.id === plan).name;
