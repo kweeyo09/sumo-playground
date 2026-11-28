@@ -1,6 +1,26 @@
 """Shared SUMO engine: start a run, switch plan, change demand, drive 'your car', collect plain-language metrics."""
-import os, random, statistics as st
-import traci
+import os, random, shutil, statistics as st
+try:
+    import traci
+except ImportError:
+    raise SystemExit("\n  Missing SUMO for Python. Run:  python -m pip install eclipse-sumo traci\n")
+
+def sumo_binary(gui=False):
+    """Find the SUMO program even when it isn't on PATH (common on Windows pip installs)."""
+    name = "sumo-gui" if gui else "sumo"
+    try:
+        import sumo as _s                      # installed by `pip install eclipse-sumo`
+        for cand in (os.path.join(_s.SUMO_HOME, "bin", name + ".exe"), os.path.join(_s.SUMO_HOME, "bin", name)):
+            if os.path.exists(cand): return cand
+    except ImportError:
+        pass
+    home = os.environ.get("SUMO_HOME")
+    if home:
+        for cand in (os.path.join(home, "bin", name + ".exe"), os.path.join(home, "bin", name)):
+            if os.path.exists(cand): return cand
+    found = shutil.which(name)
+    if found: return found
+    raise SystemExit("\n  Can't find SUMO. Run:  python -m pip install eclipse-sumo traci\n")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TLS = ["J1", "J2", "J3", "J4"]
@@ -12,7 +32,7 @@ EB = "WJ1 J1J2 J2J3 J3J4 J4E".split(); WB = "EJ4 J4J3 J3J2 J2J1 J1W".split()
 class Engine:
     def __init__(self, plan="today", gui=False, seed=1, label="live", period="am"):
         self.plan, self.level, self.label = plan, period, label
-        cmd = ["sumo-gui" if gui else "sumo", "-n", os.path.join(HERE, "corridor.net.xml"),
+        cmd = [sumo_binary(gui), "-n", os.path.join(HERE, "corridor.net.xml"),
                "-r", os.path.join(HERE, f"demand_{period}.rou.xml"),
                "-a", os.path.join(HERE, "stops.add.xml") + "," + os.environ.get("PLANS_FILE", os.path.join(HERE, "plans.add.xml")),
                "--step-length", "0.5", "--lateral-resolution", "0.8", "--seed", str(seed),
