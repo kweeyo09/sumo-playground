@@ -10,7 +10,7 @@
   :root {
     --bg:#0b0e14; --panel:#111620; --panel2:#151b28; --line:#263043; --txt:#eef2f8; --mut:#9aa6bd;
     --g:#3ee07a; --y:#ffc53d; --r:#ff5c5c; --b:#4da3ff; --you:#ff4fd8;
-    --today:#9aa6bd; --resp:#4da3ff; --ai:#3ee07a;
+    --today:#f59e0b; --resp:#38bdf8; --ai:#a78bfa;
     --r-sm:8px; --r-md:12px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px;
   }
   * { box-sizing:border-box; }
@@ -31,7 +31,8 @@
   .step { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--mut); margin:0 0 var(--s2); }
   .plan { display:block; width:100%; text-align:left; background:var(--panel2); border:2px solid var(--line);
           border-radius:var(--r-md); padding:var(--s3); margin-bottom:var(--s2); }
-  .plan b { display:flex; align-items:center; gap:8px; font-size:16px; }
+  .plan b { display:flex; align-items:center; gap:8px; font-size:17px; }
+  .left .step, .right .step { font-size:16px; font-weight:800; letter-spacing:0; text-transform:none; color:var(--txt); margin:0 0 10px; }
   .plan span { color:var(--mut); font-size:13px; display:block; margin-top:2px; }
   .plan .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
   .plan.on { border-color:var(--c); background:color-mix(in srgb, var(--c) 10%, var(--panel2)); }
@@ -48,6 +49,7 @@
   .explain { width:100%; margin-top:8px; }
   .analyst { background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md); padding:10px; }
   .arow { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; color:var(--mut); }
+  .explainOut { margin-top:8px; font-size:15px; line-height:1.5; }
   .auto { display:flex; gap:6px; align-items:center; cursor:pointer; }
   .ask { display:flex; gap:6px; } .ask input { flex:1; min-width:0; background:var(--bg); color:var(--txt); border:1px solid var(--line);
          border-radius:var(--r-sm); padding:10px; font:inherit; font-size:14px; } .ask .btn { padding:10px 12px; }
@@ -63,16 +65,16 @@
   .youbox { position:absolute; right:var(--s3); top:56px; background:rgba(11,14,20,.9); border:1px solid var(--you); padding:8px 12px; border-radius:var(--r-sm); display:none; }
   .tiles { grid-column:2; display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s2); }
   .tile { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md); padding:10px 12px; }
-  .tile .k { color:var(--mut); font-size:12.5px; }
+  .tile .k { color:var(--mut); font-size:13.5px; }
   .tile .v { font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; }
   .tile .u { font-size:13px; color:var(--mut); font-weight:500; }
-  .cmp h3 { font-size:14px; margin:var(--s3) 0 6px; display:flex; justify-content:space-between; }
+  .cmp h3 { font-size:16px; margin:var(--s3) 0 6px; display:flex; justify-content:space-between; }
   .cmp h3 em { font-style:normal; color:var(--mut); font-weight:400; font-size:12px; }
-  .bar { display:grid; grid-template-columns:118px 1fr 64px; align-items:center; gap:8px; font-size:12.5px; margin:3px 0; }
+  .bar { display:grid; grid-template-columns:110px 1fr 58px; align-items:center; gap:8px; font-size:12.5px; margin:3px 0; }
   .bar .track { height:12px; background:#1b2232; border-radius:6px; overflow:hidden; }
   .bar .fill { height:100%; border-radius:6px; }
   .bar .num { text-align:right; font-variant-numeric:tabular-nums; }
-  .bar.best .num { color:var(--g); font-weight:700; }
+  .bar.best .num, .bar.best span:first-child { color:#fff; font-weight:800; }
   .real { margin-top:var(--s4); background:var(--panel2); border-radius:var(--r-md); padding:var(--s3); font-size:13px; }
   .real b { color:var(--y); }
   .note { color:var(--mut); font-size:12px; margin-top:var(--s3); }
@@ -99,32 +101,25 @@
   </header>
 
   <aside class="panel left">
-    <p class="step">1 · Pick the traffic lights</p>
-    <div id="plans"></div>
-    <p class="step" style="margin-top:16px">2 · Pick a time of day</p>
-    <div class="seg" id="levels"></div>
-    <div style="color:var(--mut);font-size:12.5px;margin:-8px 0 16px">The number of cars and buses comes from <b style="color:var(--txt)">real counts</b> by Bangkok City Hall (BMA) at crossroads near Phaya Thai, Jan–Oct 2026.</div>
-    <p class="step">3 · Drive a car with your phone</p>
-    <div class="phone">
-      <div id="qr" class="qr" aria-hidden="true"></div>
-      <div>Scan with your phone camera, or type:</div>
-      <div class="url" id="phoneurl">Start the live server to drive</div>
-      <small>Your car is the <b style="color:var(--you)">pink one</b>. It stops at red lights like a real driver.</small>
-      <details class="help"><summary>Phone won't connect?</summary>
-        <ol>
-          <li>The phone and laptop must be on the <b>same Wi-Fi</b>.</li>
-          <li>When Windows asks about Python and the firewall, click <b>Allow</b> (tick Private networks).</li>
-          <li>Venue Wi-Fi often blocks this. Turn on your <b>phone's hotspot</b>, connect the laptop to it, restart the server, then scan again.</li>
-        </ol></details>
-    </div>
-    <p class="step" style="margin-top:16px">4 · Ask the traffic analyst</p>
+    <p class="step">🤖 Ask the traffic analyst</p>
     <div class="analyst">
-      <div class="arow"><span id="aiBadge" class="badge rec">BUILT-IN</span>
-        <label class="auto"><input type="checkbox" id="autoAI"> Update every 30 s</label></div>
+      <div class="arow"><span id="aiBadge" class="badge rec">BUILT-IN</span><span>Updates every 30 s</span></div>
       <form id="askForm" class="ask"><input id="askQ" placeholder="e.g. Why is crossroad 2 so busy?" aria-label="Ask a question about the traffic">
         <button class="btn" type="submit">Ask</button></form>
-      <button class="btn explain" id="explain">🗣️ What's happening right now?</button>
-      <div id="explainOut" class="explainOut" aria-live="polite" hidden></div>
+      <div id="explainOut" class="explainOut" aria-live="polite">Press ▶ Start and I'll explain what's happening.</div>
+    </div>
+    <p class="step" style="margin-top:18px">🚦 Pick the lights</p>
+    <div id="plans"></div>
+    <p class="step" style="margin-top:18px">🕗 Pick a time</p>
+    <div class="seg" id="levels"></div>
+    <div style="color:var(--mut);font-size:13px;margin:-8px 0 16px">Traffic from real Bangkok City Hall counts, 2026.</div>
+    <p class="step">📱 Drive with your phone</p>
+    <div class="phone">
+      <div id="qr" class="qr" aria-hidden="true"></div>
+      <div class="url" id="phoneurl">Start the live server to drive</div>
+      <small>Scan, then tap Go. You're the <b style="color:var(--you)">pink car</b>.</small>
+      <details class="help"><summary>Phone won't connect?</summary>
+        <ol><li>Same Wi-Fi on both.</li><li>Allow Python in the Windows firewall.</li><li>Still stuck? Use your phone's hotspot.</li></ol></details>
     </div>
   </aside>
 
@@ -132,7 +127,7 @@
     <canvas id="map"></canvas>
     <div class="maptools">
       <button class="btn" id="vAll">See the whole road</button>
-      <button class="btn" id="vJ">Zoom on a crossroad</button>
+      <button class="btn" id="vJ">Next crossroad</button>
       <button class="btn" id="vYou">Follow my car</button>
     </div>
     <div class="clock" id="clock">–</div>
@@ -146,11 +141,11 @@
   </div>
 
   <aside class="panel right cmp">
-    <p class="step">Which lights work best?</p>
-    <div style="color:var(--mut);font-size:13px">Each plan was run for 20 minutes of traffic, twice, at the time of day you picked. <b>Shorter bars are better</b> (except speed).</div>
+    <p class="step">🏆 Which lights win?</p>
+    <div style="color:var(--mut);font-size:14px">Shorter bar = better. 🏆 marks the winner.</div>
     <div id="bars"></div>
     <div class="real" id="real"></div>
-    <div class="note">This is a computer model, so the numbers are estimates. BMA counts don't include motorbikes, so we added 6 motorbikes for every 10 cars. The number of people crossing is our guess. Next step: count one real Phaya Thai crossroad with a camera.</div>
+    <div class="note">Computer model: numbers are estimates. Motorbikes and walkers are our best guess.</div>
   </aside>
 
   <div class="tiles" id="tiles"></div>
@@ -166,22 +161,23 @@ const DEMAND = {
   pm:  "BMA counted about <b>1,310 cars and vans an hour</b> on each main-road side and <b>7 buses an hour</b> (5–7 pm).",
 };
 const PLANS = [
-  { id:"today", name:"Today's lights", c:"var(--today)", hex:"#9aa6bd",
-    say:"Every light runs on the same clock, all day long. It can't see who is waiting." },
-  { id:"responsive", name:"Lights that look", c:"var(--resp)", hex:"#4da3ff",
-    say:"Sensors in the road see who is waiting, so green lasts longer when the line is long." },
-  { id:"ai", name:"Computer-planned lights", c:"var(--ai)", hex:"#3ee07a",
-    say:"The computer tried 12 timings in the model and kept the one that wastes the least time. Greens follow each other like a wave." },
+  { id:"today", name:"Today's lights", short:"Today", c:"var(--today)", hex:"#f59e0b",
+    say:"Same timer all day. Can't see anyone." },
+  { id:"responsive", name:"Lights that look", short:"Sensors", c:"var(--resp)", hex:"#38bdf8",
+    say:"Road sensors give green to the longest line." },
+  { id:"ai", name:"Computer-planned lights", short:"Computer", c:"var(--ai)", hex:"#a78bfa",
+    say:"Tested 12 timings, kept the best: a green wave." },
 ];
 const LEVELS = [["am","🌅 7–9 am rush"],["day","☀️ Daytime"],["pm","🌆 5–7 pm rush"]];
+const CMP_KEYS = ["avg_delay_s", "p95_delay_s", "bus_delay_s", "ped_wait_s", "max_queue_m"];
 const METRICS = [
-  ["avg_delay_s","⏱️ Extra time per car","s","How much longer a trip takes because of red lights and lines"],
-  ["p95_delay_s","😩 Unluckiest cars","s","Extra time for the slowest 1 in 20 trips"],
+  ["avg_delay_s","⏱️ Time lost per car","s","How much longer a trip takes because of red lights and lines"],
+  ["p95_delay_s","😩 Unluckiest drivers","s","Extra time for the slowest 1 in 20 trips"],
   ["stops_per_trip","✋ Stops per trip","","How many times a car has to stop"],
-  ["max_queue_m","🚗 Longest line of cars","m","The longest line waiting at a red light"],
-  ["spillback_pct","🧱 Lines blocking the next crossroad","%","Share of time a line is so long it reaches the crossroad behind it"],
-  ["bus_delay_s","🚌 Bus running late by","s","Extra time on a bus trip (not counting bus stops)"],
-  ["ped_wait_s","🚶 Waiting to cross the road","s","How long a person waits at the kerb"],
+  ["max_queue_m","🚗 Longest queue","m","The longest line waiting at a red light"],
+  ["spillback_pct","🧱 Queue blocks next crossroad","%","Share of time a line is so long it reaches the crossroad behind it"],
+  ["bus_delay_s","🚌 Bus late by","s","Extra time on a bus trip (not counting bus stops)"],
+  ["ped_wait_s","🚶 Wait to cross","s","How long a person waits at the kerb"],
   ["avg_speed_kmh","🏎️ Average speed","km/h","How fast traffic moves on average (higher is better)"],
 ];
 // ---------------- state ----------------
@@ -200,23 +196,20 @@ function buildPlans() {
 function buildBars() {
   const C = window.COMPARE || {};
   let h = "";
-  for (const [k, name, unit] of METRICS) {
+  for (const [k, name, unit] of METRICS.filter(m => CMP_KEYS.includes(m[0]))) {
     const vals = PLANS.map(p => C[p.id]?.[level]?.[k] ?? 0);
     const higherBetter = k === "avg_speed_kmh";
     const best = higherBetter ? Math.max(...vals) : Math.min(...vals);
     const max = Math.max(...vals, 0.001);
     h += `<h3>${name}<em>${unit}</em></h3>`;
-    PLANS.forEach((p, i) => h += `<div class="bar ${vals[i]===best?"best":""}"><span>${p.name}</span>
+    PLANS.forEach((p, i) => h += `<div class="bar ${vals[i]===best?"best":""}"><span>${vals[i]===best?"🏆 ":""}${p.short}</span>
       <div class="track"><div class="fill" style="width:${100*vals[i]/max}%;background:${p.hex};opacity:${p.id===plan?1:.55}"></div></div>
       <span class="num">${vals[i]}${unit==="%"?"%":""}</span></div>`);
   }
   $("bars").innerHTML = h;
   const sp = C.today?.[level]?.avg_speed_kmh;
-  $("real").innerHTML = `<b>Real Bangkok vs. our model</b><br>
-    In real life, Bangkok traffic moved at <b>20.9 km/h</b> in rush hour in 2025, and drivers lost <b>115 hours</b> a year in jams (TomTom Traffic Index).<br>
-    Our model of today's lights at this time of day: <b>${sp ?? "–"} km/h</b>. ` +
-    (C.ai?.[level] ? `Computer-planned lights: <b>${C.ai[level].avg_speed_kmh} km/h</b>. Lights that look: <b>${C.responsive[level].avg_speed_kmh} km/h</b>.` : "") +
-    `<br><br><b>Where the traffic numbers come from</b><br>${DEMAND[level]}`;
+  const ai = C.ai?.[level]?.avg_speed_kmh;
+  $("real").innerHTML = `<b>Real life vs. our model</b><br>Real Bangkok rush hour: <b>20.9 km/h</b> (TomTom 2025). Our model today: <b>${sp ?? "–"} km/h</b>. With computer-planned lights: <b>${ai ?? "–"} km/h</b>.`;
 }
 function buildTiles() {
   const m = metrics || (window.COMPARE?.[plan]?.[level]) || {};
@@ -225,20 +218,19 @@ function buildTiles() {
 }
 function setPlan(p) { plan = p; buildPlans(); buildBars(); if (live) api(`/api/cmd?plan=${p}`); else loadReplay(p); }
 function setLevel(l) { level = l; buildPlans(); buildBars(); if (live) api(`/api/cmd?level=${l}`); else buildTiles(); }
-$("play").onclick = () => { running = !running; $("play").textContent = running ? "⏸ Pause" : "▶ Start"; if (live) api(`/api/cmd?do=${running ? "start" : "pause"}`); };
+$("play").onclick = () => { running = !running; if (running) setTimeout(() => analyse(), 4000); $("play").textContent = running ? "⏸ Pause" : "▶ Start"; if (live) api(`/api/cmd?do=${running ? "start" : "pause"}`); };
 $("restart").onclick = () => { if (live) api(`/api/cmd?do=restart&plan=${plan}`); rIdx = 0; };
 $("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $("spd").textContent = `Speed ${speed}×`; if (live) api(`/api/cmd?speed=${speed}`); };
-$("vAll").onclick = () => view = "all"; $("vJ").onclick = () => view = "junction"; $("vYou").onclick = () => view = "you";
-document.addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); $("play").click(); } const n = "123".indexOf(e.key); if (n >= 0) setPlan(PLANS[n].id); });
+$("vAll").onclick = () => { view = "all"; selJ = -1; }; $("vJ").onclick = () => { view = "junction"; selJ = selJ < 0 ? 1 : (selJ + 1) % 4; }; $("vYou").onclick = () => view = "you";
+document.addEventListener("keydown", e => { if (e.target.closest("input, textarea, select, button")) return; if (e.key === " ") { e.preventDefault(); $("play").click(); } const n = "123".indexOf(e.key); if (n >= 0) setPlan(PLANS[n].id); });
 async function analyse(question) {
   const out = $("explainOut"); out.hidden = false; out.textContent = "Thinking…";
   const r = live ? await api(`/api/explain${question ? "?q=" + encodeURIComponent(question) : ""}`) : null;
   if (r?.ai) { $("aiBadge").className = "badge live"; $("aiBadge").textContent = "CHATGPT · LIVE"; }
   out.textContent = r?.text || (question && !live ? "Questions need the laptop server with an OpenAI key. " : "") + localExplain();
 }
-$("explain").onclick = () => analyse();
 $("askForm").onsubmit = e => { e.preventDefault(); const q = $("askQ").value.trim(); if (q) analyse(q); };
-setInterval(() => { if ($("autoAI").checked && running) analyse(); }, 30000);
+setInterval(() => { if (running) analyse(); }, 30000);
 function localExplain() {
   const C = window.COMPARE || {}, m = C[plan]?.[level], t = C.today?.[level]; if (!m || !t) return "Press Start to see the traffic move.";
   const name = PLANS.find(p => p.id === plan).name;
@@ -279,11 +271,17 @@ async function boot() {
 const cv = $("map"), cx = cv.getContext("2d");
 function resize() { const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; }
 addEventListener("resize", resize); resize();
-let cam = { x:750, y:180, s:1 };
+let cam = { x:750, y:180, s:1 }, hoverJ = -1, selJ = -1;
+function S2W(px, py) { return [cam.x + (px - cv.width / 2) / cam.s, cam.y - (py - cv.height / 2) / cam.s]; }
+function jAt(e) { const r = cv.getBoundingClientRect(); const [x, y] = S2W((e.clientX - r.left) * devicePixelRatio, (e.clientY - r.top) * devicePixelRatio);
+  let best = -1, bd = Math.max(45, 30 / cam.s * 3); [300, 600, 900, 1200].forEach((jx, i) => { const d = Math.hypot(x - jx, y - 180); if (d < bd) { bd = d; best = i; } }); return best; }
+cv.addEventListener("mousemove", e => { hoverJ = jAt(e); cv.style.cursor = hoverJ >= 0 ? "zoom-in" : "default"; });
+cv.addEventListener("mouseleave", () => { hoverJ = -1; });
+cv.addEventListener("click", e => { const j = jAt(e); if (j >= 0) { selJ = j; view = "junction"; } else if (view === "junction") { selJ = -1; view = "all"; } });
 function targetCam() {
   const W = cv.width, H = cv.height;
   if (view === "you" && you && snap) { const me = snap.v.find(v => v[3] === "y"); if (me) return { x:me[0], y:me[1], s:Math.min(W/260, H/160) }; }
-  if (view === "junction") return { x:600, y:180, s:Math.min(W/340, H/240) };
+  if (view === "junction") return { x:[300, 600, 900, 1200][Math.max(0, selJ)], y:180, s:Math.min(W/180, H/130) };
   return { x:750, y:180, s:Math.min(W/1560, H/400) };
 }
 function W2S(x, y) { return [cv.width/2 + (x - cam.x)*cam.s, cv.height/2 - (y - cam.y)*cam.s]; }
@@ -292,7 +290,18 @@ const SIZE = { m:[2.2,0.9], c:[4.6,1.9], t:[4.7,1.9], b:[11.5,2.6], y:[4.6,1.9] 
 const LC = { g:"#3ee07a", y:"#ffc53d", r:"#ff5c5c" };
 function draw() {
   const t = targetCam(); cam.x += (t.x-cam.x)*.15; cam.y += (t.y-cam.y)*.15; cam.s += (t.s-cam.s)*.15;
-  cx.fillStyle = "#0f141d"; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = "#0d1219"; cx.fillRect(0, 0, cv.width, cv.height);
+  // city blocks between the roads, with small buildings for texture
+  const XS = [0, 300, 600, 900, 1200, 1500];
+  for (let i = 0; i < 5; i++) for (const [y0, y1] of [[-60, 165], [195, 420]]) {
+    const x0 = XS[i] + (i ? 10 : -60), x1 = XS[i + 1] - (i < 4 ? 10 : -60);
+    const [a, b] = W2S(x0, y1), [c, d] = W2S(x1, y0);
+    cx.fillStyle = "#141b26"; cx.beginPath(); cx.roundRect(a, b, c - a, d - b, Math.max(2, 4 * cam.s)); cx.fill();
+    if (cam.s > 0.9) { cx.fillStyle = "#1a2331";
+      for (let bx = x0 + 8; bx < x1 - 24; bx += 34) for (let by = y0 + 8; by < y1 - 20; by += 30) {
+        const h = ((bx * 7 + by * 13) % 11) / 11; const [p, q] = W2S(bx, by + 18 + h * 6), [r2, t2] = W2S(bx + 22 + h * 6, by);
+        cx.fillRect(p, q, r2 - p, t2 - q); } }
+  }
   // roads
   for (const [kind, w, pts] of (window.NET || [])) {
     cx.beginPath(); pts.forEach(([x,y], i) => { const [a,b] = W2S(x,y); i ? cx.lineTo(a,b) : cx.moveTo(a,b); });
@@ -301,6 +310,21 @@ function draw() {
     else { cx.strokeStyle = kind === "walk" ? "#4a5263" : "#2c313b"; cx.setLineDash([]); }
     cx.stroke(); cx.setLineDash([]);
   }
+  // road markings when zoomed in: lane dashes and the yellow centre line
+  if (cam.s > 1.6) {
+    cx.lineWidth = Math.max(1, .15 * cam.s);
+    cx.strokeStyle = "#e3b341"; cx.beginPath(); const [l0, m0] = W2S(0, 180), [l1] = W2S(1500, 180); cx.moveTo(l0, m0); cx.lineTo(l1, m0); cx.stroke();
+    cx.strokeStyle = "rgba(230,235,242,.45)"; cx.setLineDash([3 * cam.s, 4 * cam.s]);
+    for (const dy of [-3.2, -6.4, 3.2, 6.4]) { cx.beginPath(); const [a, b] = W2S(0, 180 + dy), [c] = W2S(1500, 180 + dy); cx.moveTo(a, b); cx.lineTo(c, b); cx.stroke(); }
+    cx.setLineDash([]);
+  }
+  // hover / selected crossroad ring
+  [300, 600, 900, 1200].forEach((x, i) => {
+    if (hoverJ !== i && selJ !== i) return;
+    const [a, b] = W2S(x, 180); cx.beginPath(); cx.arc(a, b, Math.max(22, 18 * cam.s), 0, 7);
+    cx.strokeStyle = selJ === i ? "#ffffff" : "rgba(255,255,255,.55)"; cx.lineWidth = 2; cx.setLineDash([6, 5]); cx.stroke(); cx.setLineDash([]);
+    if (hoverJ === i && selJ !== i) { cx.font = "700 13px Inter, sans-serif"; cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.fillText("Click to zoom in", a, b + Math.max(40, 24 * cam.s)); }
+  });
   if (!snap) return;
   // traffic lights: a little box above each crossroad with 3 lights: main road, side road, people crossing
   [["J1",300],["J2",600],["J3",900],["J4",1200]].forEach(([id, x], i) => {

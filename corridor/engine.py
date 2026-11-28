@@ -61,11 +61,13 @@ class Engine:
 
     # ---------------- your car (phone) ----------------
     def spawn_ego(self):
+        if self.ego and (self.ego in self.c.vehicle.getIDList() or self.ego in self.c.simulation.getPendingVehicles()):
+            return                                   # already have a car (on the road or waiting to enter)
         self.ego_n += 1; vid = f"you_{self.ego_n}"
-        self.c.route.add(f"r_{vid}", EB) if f"r_{vid}" not in self.c.route.getIDList() else None
-        self.c.vehicle.add(vid, f"r_{vid}", typeID="you", departLane="1", departSpeed="0")
-        self.c.vehicle.setSpeedMode(vid, 31); self.c.vehicle.setLaneChangeMode(vid, 0b010101000101)
-        self.ego = vid
+        self.c.route.add(f"r_{vid}", EB)
+        # enter on the left of the main road as soon as there is a gap
+        self.c.vehicle.add(vid, f"r_{vid}", typeID="you", departLane="free", departPos="base", departSpeed="0")
+        self.ego, self.ego_cmd = vid, {"speed": 13.9, "lane": None}
 
     def drive(self, speed=None, lane=None):
         if speed is not None: self.ego_cmd["speed"] = max(0.0, min(22.0, float(speed)))
@@ -74,18 +76,23 @@ class Engine:
     def _apply_ego(self):
         if self.ego is None: return
         if self.ego not in self.c.vehicle.getIDList():
-            if self.ego in self.c.simulation.getArrivedIDList() or self.c.simulation.getTime() > 5:
-                self.ego = None
-            return
-        self.c.vehicle.setSpeed(self.ego, self.ego_cmd["speed"])   # red lights + cars ahead still respected (speed mode 31)
-        if self.ego_cmd["lane"] is not None:
-            cur = self.c.vehicle.getLaneIndex(self.ego)
-            tgt = max(0, min(2, cur + self.ego_cmd["lane"]))
-            if tgt != cur: self.c.vehicle.changeLane(self.ego, tgt, 3.0)
-            self.ego_cmd["lane"] = None
+            if self.ego in self.c.simulation.getArrivedIDList(): self.ego = None   # finished the road
+            return                                                                 # still waiting to enter
+        try:
+            self.c.vehicle.setSpeedMode(self.ego, 31)                  # still respects red lights and the car in front
+            self.c.vehicle.setSpeed(self.ego, self.ego_cmd["speed"])
+            if self.ego_cmd["lane"] is not None:
+                cur = self.c.vehicle.getLaneIndex(self.ego)
+                tgt = max(0, min(2, cur + self.ego_cmd["lane"]))
+                if tgt != cur: self.c.vehicle.changeLane(self.ego, tgt, 3.0)
+                self.ego_cmd["lane"] = None
+        except Exception:
+            pass
 
     def ego_state(self):
-        if not self.ego or self.ego not in self.c.vehicle.getIDList(): return None
+        if not self.ego: return None
+        if self.ego not in self.c.vehicle.getIDList():
+            return {"id": self.ego, "waiting_to_enter": True, "speed": 0, "target": round(self.ego_cmd["speed"] * 3.6), "lane": 0, "road": "", "light": None, "waited": 0}
         nxt = self.c.vehicle.getNextTLS(self.ego)
         light = {"dist": round(nxt[0][2]), "state": nxt[0][3]} if nxt else None
         return {"id": self.ego, "speed": round(self.c.vehicle.getSpeed(self.ego) * 3.6),

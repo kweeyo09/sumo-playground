@@ -124,8 +124,9 @@ class H(SimpleHTTPRequestHandler):
             return self.send_json({"ok": True})
         if u.path == "/api/drive":
             with sim.lock:
-                if q.get("spawn") or not sim.eng.ego_state():
-                    if q.get("spawn"): sim.eng.spawn_ego()
+                if q.get("spawn") or "kmh" in q or "lane" in q:
+                    sim.running = True                                  # tapping on the phone starts the traffic
+                    if not sim.eng.ego_state(): sim.eng.spawn_ego()     # any button gives you a car if you don't have one
                 sim.eng.drive(speed=float(q["kmh"]) / 3.6 if "kmh" in q else None, lane=q.get("lane"))
                 st = sim.eng.ego_state()
             return self.send_json({"you": st, "running": sim.running})
