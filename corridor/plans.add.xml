@@ -1,0 +1,46 @@
+<additional>
+  <tlLogic id="J1" type="actuated" programID="responsive" offset="0">
+    <param key="detector-gap" value="2.0"/><param key="passing-time" value="2.0"/>
+    <phase duration="40" minDur="15" maxDur="80" state="rrrrgGGGgrrrrgGGGgGrGr"/>
+    <phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="25" minDur="10" maxDur="45" state="gGGgrrrrrgGGgrrrrrrGrG"/>
+    <phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J2" type="actuated" programID="responsive" offset="0">
+    <param key="detector-gap" value="2.0"/><param key="passing-time" value="2.0"/>
+    <phase duration="40" minDur="15" maxDur="80" state="rrrrgGGGgrrrrgGGGgGrGr"/>
+    <phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="25" minDur="10" maxDur="45" state="gGGgrrrrrgGGgrrrrrrGrG"/>
+    <phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J3" type="actuated" programID="responsive" offset="0">
+    <param key="detector-gap" value="2.0"/><param key="passing-time" value="2.0"/>
+    <phase duration="40" minDur="15" maxDur="80" state="rrrrgGGGgrrrrgGGGgGrGr"/>
+    <phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="25" minDur="10" maxDur="45" state="gGGgrrrrrgGGgrrrrrrGrG"/>
+    <phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J4" type="actuated" programID="responsive" offset="0">
+    <param key="detector-gap" value="2.0"/><param key="passing-time" value="2.0"/>
+    <phase duration="40" minDur="15" maxDur="80" state="rrrrgGGGgrrrrgGGGgGrGr"/>
+    <phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="25" minDur="10" maxDur="45" state="gGGgrrrrrgGGgrrrrrrGrG"/>
+    <phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J1" type="static" programID="ai" offset="0">
+    <phase duration="56" state="rrrrgGGGgrrrrgGGGgGrGr"/><phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="24" state="gGGgrrrrrgGGgrrrrrrGrG"/><phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J2" type="static" programID="ai" offset="23">
+    <phase duration="56" state="rrrrgGGGgrrrrgGGGgGrGr"/><phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="24" state="gGGgrrrrrgGGgrrrrrrGrG"/><phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J3" type="static" programID="ai" offset="46">
+    <phase duration="56" state="rrrrgGGGgrrrrgGGGgGrGr"/><phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="24" state="gGGgrrrrrgGGgrrrrrrGrG"/><phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+  <tlLogic id="J4" type="static" programID="ai" offset="69">
+    <phase duration="56" state="rrrrgGGGgrrrrgGGGgGrGr"/><phase duration="6" state="rrrrgGGGgrrrrgGGGgrrrr"/><phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+    <phase duration="24" state="gGGgrrrrrgGGgrrrrrrGrG"/><phase duration="6" state="gGGgrrrrrgGGgrrrrrrrrr"/><phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+  </tlLogic>
+</additional>

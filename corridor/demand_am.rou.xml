@@ -1,0 +1,50 @@
+<routes>
+  <vType id="moto" vClass="motorcycle" length="2.2" width="0.8" minGap="1.0" accel="3.0" decel="6.0" sigma="0.6" maxSpeed="25" speedFactor="normc(1.1,0.15,0.8,1.5)" latAlignment="arbitrary" minGapLat="0.3" lcSublane="2" lcPushy="0.8"/>
+  <vType id="car" vClass="passenger" length="4.6" accel="2.6" decel="4.5" sigma="0.5" speedFactor="normc(1.05,0.12,0.8,1.4)"/>
+  <vType id="taxi" vClass="taxi" length="4.7" accel="2.6" decel="4.5" sigma="0.6" speedFactor="normc(1.08,0.12,0.8,1.4)"/>
+  <vType id="bus" vClass="bus" length="11.5" accel="1.2" decel="4.0" sigma="0.4" speedFactor="normc(0.9,0.08,0.7,1.1)"/>
+  <vType id="you" vClass="passenger" length="4.6" accel="3.0" decel="6.0" sigma="0" color="255,0,255"/>
+  <vType id="ped" vClass="pedestrian" speed="1.25" speedDev="0.2"/>
+  <route id="EB" edges="WJ1 J1J2 J2J3 J3J4 J4E"/>
+  <route id="WB" edges="EJ4 J4J3 J3J2 J2J1 J1W"/>
+  <flow id="EB_moto" type="moto" route="EB" begin="0" end="7200" vehsPerHour="892" departLane="best" departSpeed="max"/>
+  <flow id="EB_car" type="car" route="EB" begin="0" end="7200" vehsPerHour="1264" departLane="best" departSpeed="max"/>
+  <flow id="EB_taxi" type="taxi" route="EB" begin="0" end="7200" vehsPerHour="223" departLane="best" departSpeed="max"/>
+  <flow id="EB_bus" type="bus" route="EB" begin="0" end="7200" period="857" departLane="best"><stop busStop="bs_J1J2" duration="20"/><stop busStop="bs_J3J4" duration="20"/></flow>
+  <flow id="WB_moto" type="moto" route="WB" begin="0" end="7200" vehsPerHour="892" departLane="best" departSpeed="max"/>
+  <flow id="WB_car" type="car" route="WB" begin="0" end="7200" vehsPerHour="1264" departLane="best" departSpeed="max"/>
+  <flow id="WB_taxi" type="taxi" route="WB" begin="0" end="7200" vehsPerHour="223" departLane="best" departSpeed="max"/>
+  <flow id="WB_bus" type="bus" route="WB" begin="0" end="7200" period="857" departLane="best"><stop busStop="bs_J4J3" duration="20"/><stop busStop="bs_J2J1" duration="20"/></flow>
+  <flow id="side_N1_0" type="car" begin="0" end="7200" vehsPerHour="155" from="N1J1" to="J1J2" departLane="best"/>
+  <flow id="side_N1_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="N1J1" to="J1W" departLane="best"/>
+  <flow id="side_N1_2" type="car" begin="0" end="7200" vehsPerHour="77" from="N1J1" to="J1S1" departLane="best"/>
+  <flow id="side_S1_0" type="car" begin="0" end="7200" vehsPerHour="155" from="S1J1" to="J1J2" departLane="best"/>
+  <flow id="side_S1_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="S1J1" to="J1W" departLane="best"/>
+  <flow id="side_S1_2" type="car" begin="0" end="7200" vehsPerHour="77" from="S1J1" to="J1N1" departLane="best"/>
+  <personFlow id="ped_1_n" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="S1J1" to="J1N1" arrivalPos="20"/></personFlow>
+  <personFlow id="ped_1_s" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="N1J1" to="J1S1" arrivalPos="20"/></personFlow>
+  <flow id="side_N2_0" type="car" begin="0" end="7200" vehsPerHour="155" from="N2J2" to="J2J3" departLane="best"/>
+  <flow id="side_N2_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="N2J2" to="J2J1" departLane="best"/>
+  <flow id="side_N2_2" type="car" begin="0" end="7200" vehsPerHour="77" from="N2J2" to="J2S2" departLane="best"/>
+  <flow id="side_S2_0" type="car" begin="0" end="7200" vehsPerHour="155" from="S2J2" to="J2J3" departLane="best"/>
+  <flow id="side_S2_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="S2J2" to="J2J1" departLane="best"/>
+  <flow id="side_S2_2" type="car" begin="0" end="7200" vehsPerHour="77" from="S2J2" to="J2N2" departLane="best"/>
+  <personFlow id="ped_2_n" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="S2J2" to="J2N2" arrivalPos="20"/></personFlow>
+  <personFlow id="ped_2_s" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="N2J2" to="J2S2" arrivalPos="20"/></personFlow>
+  <flow id="side_N3_0" type="car" begin="0" end="7200" vehsPerHour="155" from="N3J3" to="J3J4" departLane="best"/>
+  <flow id="side_N3_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="N3J3" to="J3J2" departLane="best"/>
+  <flow id="side_N3_2" type="car" begin="0" end="7200" vehsPerHour="77" from="N3J3" to="J3S3" departLane="best"/>
+  <flow id="side_S3_0" type="car" begin="0" end="7200" vehsPerHour="155" from="S3J3" to="J3J4" departLane="best"/>
+  <flow id="side_S3_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="S3J3" to="J3J2" departLane="best"/>
+  <flow id="side_S3_2" type="car" begin="0" end="7200" vehsPerHour="77" from="S3J3" to="J3N3" departLane="best"/>
+  <personFlow id="ped_3_n" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="S3J3" to="J3N3" arrivalPos="20"/></personFlow>
+  <personFlow id="ped_3_s" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="N3J3" to="J3S3" arrivalPos="20"/></personFlow>
+  <flow id="side_N4_0" type="car" begin="0" end="7200" vehsPerHour="155" from="N4J4" to="J4E" departLane="best"/>
+  <flow id="side_N4_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="N4J4" to="J4J3" departLane="best"/>
+  <flow id="side_N4_2" type="car" begin="0" end="7200" vehsPerHour="77" from="N4J4" to="J4S4" departLane="best"/>
+  <flow id="side_S4_0" type="car" begin="0" end="7200" vehsPerHour="155" from="S4J4" to="J4E" departLane="best"/>
+  <flow id="side_S4_1" type="moto" begin="0" end="7200" vehsPerHour="155" from="S4J4" to="J4J3" departLane="best"/>
+  <flow id="side_S4_2" type="car" begin="0" end="7200" vehsPerHour="77" from="S4J4" to="J4N4" departLane="best"/>
+  <personFlow id="ped_4_n" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="S4J4" to="J4N4" arrivalPos="20"/></personFlow>
+  <personFlow id="ped_4_s" type="ped" begin="0" end="7200" personsPerHour="120"><walk from="N4J4" to="J4S4" arrivalPos="20"/></personFlow>
+</routes>

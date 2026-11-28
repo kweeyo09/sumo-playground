@@ -1,0 +1,6 @@
+<additional>
+  <busStop id="bs_J1J2" lane="J1J2_1" startPos="150" endPos="175" lines="Bus 29"/>
+  <busStop id="bs_J3J4" lane="J3J4_1" startPos="150" endPos="175" lines="Bus 29"/>
+  <busStop id="bs_J4J3" lane="J4J3_1" startPos="150" endPos="175" lines="Bus 29"/>
+  <busStop id="bs_J2J1" lane="J2J1_1" startPos="150" endPos="175" lines="Bus 29"/>
+</additional>

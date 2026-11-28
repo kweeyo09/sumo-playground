@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Drive your car</title>
+<style>
+  :root { --bg:#0b0e14; --panel:#151b28; --line:#263043; --txt:#eef2f8; --mut:#9aa6bd; --g:#3ee07a; --y:#ffc53d; --r:#ff5c5c; --you:#ff4fd8; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display:flex; flex-direction:column; min-height:100vh; padding:16px; gap:12px; user-select:none; }
+  h1 { font-size:20px; margin:0; } h1 span { color:var(--you); }
+  .dash { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; }
+  .spd { font-size:64px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+  .spd small { font-size:18px; color:var(--mut); font-weight:600; }
+  .light { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; font-size:18px; font-weight:700; }
+  .dot { width:26px; height:26px; border-radius:50%; background:#333; box-shadow:0 0 18px currentColor; }
+  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; flex:1; }
+  button { font:inherit; font-weight:800; color:var(--txt); background:var(--panel); border:2px solid var(--line); border-radius:16px;
+           min-height:80px; font-size:20px; }
+  button:active { transform:scale(.97); }
+  .go { background:#11351f; border-color:var(--g); } .stop { background:#3a1416; border-color:var(--r); } .slow { background:#3a2f10; border-color:var(--y); }
+  .wide { grid-column:1 / -1; background:#2a1030; border-color:var(--you); }
+  .msg { color:var(--mut); text-align:center; font-size:14px; }
+</style>
+</head>
+<body>
+  <h1>🚗 You are driving the <span>pink car</span></h1>
+  <div class="dash">
+    <div class="spd" id="spd">–<small> km/h</small></div>
+    <div class="light"><div class="dot" id="dot"></div><span id="lt">Tap "Get my car" to start</span></div>
+  </div>
+  <div class="grid">
+    <button class="wide" id="get">🔑 Get my car</button>
+    <button class="go" data-k="50">Go<br><small>50 km/h</small></button>
+    <button class="slow" data-k="25">Slow<br><small>25 km/h</small></button>
+    <button class="stop" data-k="0">Stop</button>
+    <button data-lane="1">⬅ Lane</button>
+    <button data-d="10">Faster +10</button>
+    <button data-lane="-1">Lane ➡</button>
+  </div>
+  <div class="msg" id="msg">Your car still stops for red lights and for the car in front, just like a careful driver.</div>
+<script>
+let target = 50;
+const $ = id => document.getElementById(id);
+function api(q) { return fetch("/api/drive?" + q).then(r => r.json()).catch(() => null); }
+function vib() { if (navigator.vibrate) navigator.vibrate(25); }
+$("get").onclick = () => { vib(); api("spawn=1&kmh=" + target); };
+document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { vib(); target = +b.dataset.k; api("kmh=" + target); });
+document.querySelector("[data-d]").onclick = () => { vib(); target = Math.min(80, target + 10); api("kmh=" + target); };
+document.querySelectorAll("[data-lane]").forEach(b => b.onclick = () => { vib(); api("lane=" + b.dataset.lane); });
+const COL = { G:"#3ee07a", g:"#3ee07a", y:"#ffc53d", Y:"#ffc53d", r:"#ff5c5c", R:"#ff5c5c", u:"#ff5c5c" };
+const WORD = { G:"Green", g:"Green", y:"Amber", Y:"Amber", r:"Red", R:"Red", u:"Red" };
+setInterval(async () => {
+  const s = await api(""); if (!s) { $("lt").textContent = "Can't reach the laptop. Same Wi-Fi?"; return; }
+  if (!s.running) $("msg").textContent = "The traffic is paused on the big screen.";
+  const y = s.you;
+  if (!y) { $("spd").innerHTML = '–<small> km/h</small>'; $("lt").textContent = 'Tap "Get my car" to start'; return; }
+  $("spd").innerHTML = `${y.speed}<small> km/h</small>`;
+  if (y.light) { $("dot").style.background = COL[y.light.state] || "#555"; $("dot").style.color = COL[y.light.state] || "#555";
+    $("lt").textContent = `${WORD[y.light.state] || "Red"} light in ${y.light.dist} m`; }
+  else { $("dot").style.background = "#333"; $("lt").textContent = "No more lights. Nearly there!"; }
+  $("msg").textContent = y.waited > 0 ? `You've waited ${y.waited} s at red lights so far.` : "Your car still stops for red lights and for the car in front.";
+}, 400);
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Light Playground: Phaya Thai Road, Bangkok</title>
+<style>
+  :root {
+    --bg:#0b0e14; --panel:#111620; --panel2:#151b28; --line:#263043; --txt:#eef2f8; --mut:#9aa6bd;
+    --g:#3ee07a; --y:#ffc53d; --r:#ff5c5c; --b:#4da3ff; --you:#ff4fd8;
+    --today:#9aa6bd; --resp:#4da3ff; --ai:#3ee07a;
+    --r-sm:8px; --r-md:12px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt);
+    font:15px/1.45 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  button:focus-visible { outline:2px solid var(--b); outline-offset:2px; }
+  .app { display:grid; height:100vh; grid-template-columns:300px 1fr 360px; grid-template-rows:auto 1fr auto; gap:var(--s3); padding:var(--s3); }
+  header { grid-column:1 / -1; display:flex; align-items:center; gap:var(--s4); }
+  header h1 { font-size:20px; margin:0; }
+  header .where { color:var(--mut); }
+  .badge { padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; letter-spacing:.5px; }
+  .badge.live { background:rgba(62,224,122,.15); color:var(--g); border:1px solid rgba(62,224,122,.4); }
+  .badge.rec { background:rgba(255,197,61,.12); color:var(--y); border:1px solid rgba(255,197,61,.4); }
+  .ctrls { margin-left:auto; display:flex; gap:var(--s2); }
+  .btn { background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 16px; min-height:44px; }
+  .btn.primary { background:#1d5fd6; border-color:#1d5fd6; font-weight:700; }
+  .btn:hover { border-color:#3a4760; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md); padding:var(--s4); overflow:auto; }
+  .step { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--mut); margin:0 0 var(--s2); }
+  .plan { display:block; width:100%; text-align:left; background:var(--panel2); border:2px solid var(--line);
+          border-radius:var(--r-md); padding:var(--s3); margin-bottom:var(--s2); }
+  .plan b { display:flex; align-items:center; gap:8px; font-size:16px; }
+  .plan span { color:var(--mut); font-size:13px; display:block; margin-top:2px; }
+  .plan .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .plan.on { border-color:var(--c); background:color-mix(in srgb, var(--c) 10%, var(--panel2)); }
+  .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:var(--s4); }
+  .seg button { background:var(--panel2); border:2px solid var(--line); border-radius:var(--r-sm); padding:10px 4px; min-height:44px; }
+  .seg button.on { border-color:var(--y); }
+  .phone { background:var(--panel2); border:1px dashed #3a4760; border-radius:var(--r-md); padding:var(--s3); }
+  .phone .url { font-size:18px; font-weight:800; color:var(--you); word-break:break-all; }
+  .phone small { color:var(--mut); }
+  #mapwrap { position:relative; background:#0f141d; border:1px solid var(--line); border-radius:var(--r-md); overflow:hidden; }
+  #map { width:100%; height:100%; display:block; }
+  .maptools { position:absolute; left:var(--s3); top:var(--s3); display:flex; gap:6px; }
+  .maptools .btn { padding:6px 10px; min-height:36px; font-size:13px; background:rgba(21,27,40,.9); }
+  .legend { position:absolute; left:var(--s3); bottom:var(--s3); display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--mut);
+            background:rgba(11,14,20,.8); padding:6px 10px; border-radius:var(--r-sm); }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  .clock { position:absolute; right:var(--s3); top:var(--s3); background:rgba(11,14,20,.8); padding:6px 10px; border-radius:var(--r-sm); font-variant-numeric:tabular-nums; color:var(--mut); }
+  .youbox { position:absolute; right:var(--s3); top:56px; background:rgba(11,14,20,.9); border:1px solid var(--you); padding:8px 12px; border-radius:var(--r-sm); display:none; }
+  .tiles { grid-column:2; display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s2); }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md); padding:10px 12px; }
+  .tile .k { color:var(--mut); font-size:12.5px; }
+  .tile .v { font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .tile .u { font-size:13px; color:var(--mut); font-weight:500; }
+  .cmp h3 { font-size:14px; margin:var(--s3) 0 6px; display:flex; justify-content:space-between; }
+  .cmp h3 em { font-style:normal; color:var(--mut); font-weight:400; font-size:12px; }
+  .bar { display:grid; grid-template-columns:118px 1fr 64px; align-items:center; gap:8px; font-size:12.5px; margin:3px 0; }
+  .bar .track { height:12px; background:#1b2232; border-radius:6px; overflow:hidden; }
+  .bar .fill { height:100%; border-radius:6px; }
+  .bar .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar.best .num { color:var(--g); font-weight:700; }
+  .real { margin-top:var(--s4); background:var(--panel2); border-radius:var(--r-md); padding:var(--s3); font-size:13px; }
+  .real b { color:var(--y); }
+  .note { color:var(--mut); font-size:12px; margin-top:var(--s3); }
+  .left { grid-column:1; grid-row:2 / 4; } .right { grid-column:3; grid-row:2 / 4; } #mapwrap { grid-column:2; grid-row:2; min-height:0; } .tiles { grid-row:3; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🚦 Traffic Light Playground</h1>
+    <span class="where">Phaya Thai Road, Bangkok: 4 crossroads in a row</span>
+    <span id="mode" class="badge rec">RECORDED</span>
+    <div class="ctrls">
+      <button class="btn primary" id="play">▶ Start</button>
+      <button class="btn" id="restart" title="Start this plan again from the beginning">↺ Start again</button>
+      <button class="btn" id="spd">Speed 1×</button>
+    </div>
+  </header>
+
+  <aside class="panel left">
+    <p class="step">1 · Pick the traffic lights</p>
+    <div id="plans"></div>
+    <p class="step" style="margin-top:16px">2 · Pick a time of day</p>
+    <div class="seg" id="levels"></div>
+    <div style="color:var(--mut);font-size:12.5px;margin:-8px 0 16px">The number of cars and buses comes from <b style="color:var(--txt)">real counts</b> by Bangkok City Hall (BMA) at crossroads near Phaya Thai, Jan–Oct 2026.</div>
+    <p class="step">3 · Drive a car with your phone</p>
+    <div class="phone">
+      <div>On your phone, open:</div>
+      <div class="url" id="phoneurl">Start the live server to drive</div>
+      <small>Your car is the <b style="color:var(--you)">pink one</b>. It stops at red lights like a real driver.</small>
+    </div>
+  </aside>
+
+  <div id="mapwrap">
+    <canvas id="map"></canvas>
+    <div class="maptools">
+      <button class="btn" id="vAll">See the whole road</button>
+      <button class="btn" id="vJ">Zoom on a crossroad</button>
+      <button class="btn" id="vYou">Follow my car</button>
+    </div>
+    <div class="clock" id="clock">–</div>
+    <div class="legend">
+      <span><i style="background:#ffb400"></i>motorbike</span><span><i style="background:#dfe3ea"></i>car</span>
+      <span><i style="background:#ff6a98"></i>taxi</span><span><i style="background:#4da3ff"></i>bus</span>
+      <span><i style="background:#3ee07a;border-radius:50%"></i>person walking</span><span><i style="background:#ffc53d;border-radius:50%"></i>person waiting</span>
+      <span><i style="background:#ff5c5c"></i>stopped</span><span><i style="background:#ff4fd8"></i>you</span><span>Lights: ↔ main road · ↕ side road · 🚶 people</span>
+    </div>
+    <div class="youbox" id="youbox"></div>
+  </div>
+
+  <aside class="panel right cmp">
+    <p class="step">Which lights work best?</p>
+    <div style="color:var(--mut);font-size:13px">Each plan was run for 20 minutes of traffic, twice, at the time of day you picked. <b>Shorter bars are better</b> (except speed).</div>
+    <div id="bars"></div>
+    <div class="real" id="real"></div>
+    <div class="note">This is a computer model, so the numbers are estimates. BMA counts don't include motorbikes, so we added 6 motorbikes for every 10 cars. The number of people crossing is our guess. Next step: count one real Phaya Thai crossroad with a camera.</div>
+  </aside>
+
+  <div class="tiles" id="tiles"></div>
+</div>
+
+<script src="data/net.js"></script>
+<script src="data/compare.js"></script>
+<script>
+// ---------------- content (plain words) ----------------
+const DEMAND = {
+  am:  "BMA counted about <b>1,490 cars and vans an hour</b> on each main-road side and <b>4 buses an hour</b> (median of 11 counts at Mor Leng, Makkasan, Pratunam and Din Daeng, 7–9 am).",
+  day: "BMA counted about <b>1,450 cars and vans an hour</b> on each main-road side and <b>7–8 buses an hour</b> (9 am–5 pm).",
+  pm:  "BMA counted about <b>1,310 cars and vans an hour</b> on each main-road side and <b>7 buses an hour</b> (5–7 pm).",
+};
+const PLANS = [
+  { id:"today", name:"Today's lights", c:"var(--today)", hex:"#9aa6bd",
+    say:"Every light runs on the same clock, all day long. It can't see who is waiting." },
+  { id:"responsive", name:"Lights that look", c:"var(--resp)", hex:"#4da3ff",
+    say:"Sensors in the road see who is waiting, so green lasts longer when the line is long." },
+  { id:"ai", name:"Computer-planned lights", c:"var(--ai)", hex:"#3ee07a",
+    say:"The computer tried 12 timings in the model and kept the one that wastes the least time. Greens follow each other like a wave." },
+];
+const LEVELS = [["am","🌅 7–9 am rush"],["day","☀️ Daytime"],["pm","🌆 5–7 pm rush"]];
+const METRICS = [
+  ["avg_delay_s","⏱️ Extra time per car","s","How much longer a trip takes because of red lights and lines"],
+  ["p95_delay_s","😩 Unluckiest cars","s","Extra time for the slowest 1 in 20 trips"],
+  ["stops_per_trip","✋ Stops per trip","","How many times a car has to stop"],
+  ["max_queue_m","🚗 Longest line of cars","m","The longest line waiting at a red light"],
+  ["spillback_pct","🧱 Lines blocking the next crossroad","%","Share of time a line is so long it reaches the crossroad behind it"],
+  ["bus_delay_s","🚌 Bus running late by","s","Extra time on a bus trip (not counting bus stops)"],
+  ["ped_wait_s","🚶 Waiting to cross the road","s","How long a person waits at the kerb"],
+  ["avg_speed_kmh","🏎️ Average speed","km/h","How fast traffic moves on average (higher is better)"],
+];
+// ---------------- state ----------------
+let live = false, running = false, plan = "today", level = "am", speed = 1, view = "all";
+let snap = null, metrics = null, you = null, rIdx = 0, rAcc = 0, lastT = performance.now();
+const $ = id => document.getElementById(id);
+
+// ---------------- UI build ----------------
+function buildPlans() {
+  $("plans").innerHTML = PLANS.map(p => `<button class="plan ${p.id===plan?"on":""}" style="--c:${p.c}" data-id="${p.id}">
+    <b><i class="sw" style="background:${p.c}"></i>${p.name}</b><span>${p.say}</span></button>`).join("");
+  document.querySelectorAll(".plan").forEach(b => b.onclick = () => setPlan(b.dataset.id));
+  $("levels").innerHTML = LEVELS.map(([id, t]) => `<button class="${id===level?"on":""}" data-id="${id}">${t}</button>`).join("");
+  document.querySelectorAll("#levels button").forEach(b => b.onclick = () => setLevel(b.dataset.id));
+}
+function buildBars() {
+  const C = window.COMPARE || {};
+  let h = "";
+  for (const [k, name, unit] of METRICS) {
+    const vals = PLANS.map(p => C[p.id]?.[level]?.[k] ?? 0);
+    const higherBetter = k === "avg_speed_kmh";
+    const best = higherBetter ? Math.max(...vals) : Math.min(...vals);
+    const max = Math.max(...vals, 0.001);
+    h += `<h3>${name}<em>${unit}</em></h3>`;
+    PLANS.forEach((p, i) => h += `<div class="bar ${vals[i]===best?"best":""}"><span>${p.name}</span>
+      <div class="track"><div class="fill" style="width:${100*vals[i]/max}%;background:${p.hex};opacity:${p.id===plan?1:.55}"></div></div>
+      <span class="num">${vals[i]}${unit==="%"?"%":""}</span></div>`);
+  }
+  $("bars").innerHTML = h;
+  const sp = C.today?.[level]?.avg_speed_kmh;
+  $("real").innerHTML = `<b>Real Bangkok vs. our model</b><br>
+    In real life, Bangkok traffic moved at <b>20.9 km/h</b> in rush hour in 2025, and drivers lost <b>115 hours</b> a year in jams (TomTom Traffic Index).<br>
+    Our model of today's lights at this time of day: <b>${sp ?? "–"} km/h</b>. ` +
+    (C.ai?.[level] ? `Computer-planned lights: <b>${C.ai[level].avg_speed_kmh} km/h</b>. Lights that look: <b>${C.responsive[level].avg_speed_kmh} km/h</b>.` : "") +
+    `<br><br><b>Where the traffic numbers come from</b><br>${DEMAND[level]}`;
+}
+function buildTiles() {
+  const m = metrics || (window.COMPARE?.[plan]?.[level]) || {};
+  $("tiles").innerHTML = METRICS.map(([k, name, unit, tip]) =>
+    `<div class="tile" title="${tip}"><div class="k">${name}</div><div class="v">${m[k] ?? "–"} <span class="u">${unit}</span></div></div>`).join("");
+}
+function setPlan(p) { plan = p; buildPlans(); buildBars(); if (live) api(`/api/cmd?plan=${p}`); else loadReplay(p); }
+function setLevel(l) { level = l; buildPlans(); buildBars(); if (live) api(`/api/cmd?level=${l}`); else buildTiles(); }
+$("play").onclick = () => { running = !running; $("play").textContent = running ? "⏸ Pause" : "▶ Start"; if (live) api(`/api/cmd?do=${running ? "start" : "pause"}`); };
+$("restart").onclick = () => { if (live) api(`/api/cmd?do=restart&plan=${plan}`); rIdx = 0; };
+$("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $("spd").textContent = `Speed ${speed}×`; if (live) api(`/api/cmd?speed=${speed}`); };
+$("vAll").onclick = () => view = "all"; $("vJ").onclick = () => view = "junction"; $("vYou").onclick = () => view = "you";
+document.addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); $("play").click(); } const n = "123".indexOf(e.key); if (n >= 0) setPlan(PLANS[n].id); });
+function api(u) { return fetch(u).then(r => r.json()).catch(() => null); }
+
+// ---------------- data: live server or recorded replay ----------------
+function loadReplay(p) {
+  if (window.REPLAY?.[p]) { rIdx = 0; buildTiles(); return; }
+  const s = document.createElement("script"); s.src = `data/replay_${p}.js`; s.onload = () => { rIdx = 0; buildTiles(); }; document.body.appendChild(s);
+}
+async function boot() {
+  const st = location.protocol.startsWith("http") ? await api("/api/state") : null;
+  if (st && st.snap) {
+    live = true; $("mode").className = "badge live"; $("mode").textContent = "LIVE · SUMO RUNNING";
+    plan = st.plan; level = st.level; running = st.running; $("play").textContent = running ? "⏸ Pause" : "▶ Start";
+    const info = await api("/api/info"); if (info) $("phoneurl").textContent = info.phone_url;
+    setInterval(async () => { const s = await api("/api/state"); if (s) { snap = s.snap; metrics = s.metrics; you = s.you; buildTiles(); } }, 250);
+  } else {
+    $("phoneurl").textContent = "Run server.py to drive from your phone";
+    loadReplay(plan);
+  }
+  buildPlans(); buildBars(); buildTiles();
+}
+
+// ---------------- map drawing ----------------
+const cv = $("map"), cx = cv.getContext("2d");
+function resize() { const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; }
+addEventListener("resize", resize); resize();
+let cam = { x:750, y:180, s:1 };
+function targetCam() {
+  const W = cv.width, H = cv.height;
+  if (view === "you" && you && snap) { const me = snap.v.find(v => v[3] === "y"); if (me) return { x:me[0], y:me[1], s:Math.min(W/260, H/160) }; }
+  if (view === "junction") return { x:600, y:180, s:Math.min(W/340, H/240) };
+  return { x:750, y:180, s:Math.min(W/1560, H/400) };
+}
+function W2S(x, y) { return [cv.width/2 + (x - cam.x)*cam.s, cv.height/2 - (y - cam.y)*cam.s]; }
+const COL = { m:"#ffb400", c:"#dfe3ea", t:"#ff6a98", b:"#4da3ff", y:"#ff4fd8" };
+const SIZE = { m:[2.2,0.9], c:[4.6,1.9], t:[4.7,1.9], b:[11.5,2.6], y:[4.6,1.9] };
+const LC = { g:"#3ee07a", y:"#ffc53d", r:"#ff5c5c" };
+function draw() {
+  const t = targetCam(); cam.x += (t.x-cam.x)*.15; cam.y += (t.y-cam.y)*.15; cam.s += (t.s-cam.s)*.15;
+  cx.fillStyle = "#0f141d"; cx.fillRect(0, 0, cv.width, cv.height);
+  // roads
+  for (const [kind, w, pts] of (window.NET || [])) {
+    cx.beginPath(); pts.forEach(([x,y], i) => { const [a,b] = W2S(x,y); i ? cx.lineTo(a,b) : cx.moveTo(a,b); });
+    cx.lineWidth = Math.max(1, w*cam.s); cx.lineCap = "butt";
+    if (kind === "cross") { cx.strokeStyle = "#e9edf3"; cx.setLineDash([0.6*cam.s, 0.6*cam.s]); }
+    else { cx.strokeStyle = kind === "walk" ? "#4a5263" : "#2c313b"; cx.setLineDash([]); }
+    cx.stroke(); cx.setLineDash([]);
+  }
+  if (!snap) return;
+  // traffic lights: a little box above each crossroad with 3 lights: main road, side road, people crossing
+  [["J1",300],["J2",600],["J3",900],["J4",1200]].forEach(([id, x], i) => {
+    const L = snap.l?.[id]; if (!L) return;
+    const [a,b] = W2S(x, 180);
+    const bx = a, by = b - Math.max(46, 24*cam.s);
+    cx.fillStyle = "rgba(11,14,20,.92)"; cx.strokeStyle = "#3a4760"; cx.lineWidth = 1.5;
+    cx.beginPath(); cx.roundRect(bx - 46, by - 16, 92, 32, 8); cx.fill(); cx.stroke();
+    [[L[0], "↔"], [L[1], "↕"], [L[2], "🚶"]].forEach(([c, sym], k) => {
+      const px = bx - 28 + k*28;
+      cx.beginPath(); cx.arc(px, by, 9, 0, 7); cx.fillStyle = LC[c] || "#555"; cx.fill();
+      cx.font = "700 10px Inter, sans-serif"; cx.fillStyle = "#0b0e14"; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText(sym, px, by + 0.5);
+    });
+    cx.textBaseline = "alphabetic"; cx.font = "700 12px Inter, sans-serif"; cx.fillStyle = "#cfd6e4";
+    cx.fillText(`Crossroad ${i+1}`, bx, by - 22);
+  });
+  // vehicles
+  for (const [x, y, ang, k, stopped] of snap.v) {
+    const [L, Wd] = SIZE[k] || SIZE.c, rad = ang*Math.PI/180;
+    const hx = Math.sin(rad), hy = Math.cos(rad);
+    const [a,b] = W2S(x - hx*L/2, y - hy*L/2);
+    cx.save(); cx.translate(a,b); cx.rotate(rad - Math.PI/2);
+    cx.fillStyle = COL[k] || COL.c; cx.fillRect(-L*cam.s/2, -Wd*cam.s/2, L*cam.s, Wd*cam.s);
+    if (stopped) { cx.fillStyle = "#ff5c5c"; cx.fillRect(-L*cam.s/2, -Wd*cam.s/2, Math.max(1.5, .6*cam.s), Wd*cam.s); }
+    cx.restore();
+    if (k === "y") { cx.font = `800 ${Math.max(12, 3*cam.s)}px Inter`; cx.fillStyle = "#ff4fd8"; cx.textAlign = "center"; cx.fillText("YOU", a, b - Math.max(10, 3*cam.s)); }
+  }
+  for (const [x, y, w] of snap.p) { const [a,b] = W2S(x,y); cx.beginPath(); cx.arc(a, b, Math.max(2, .45*cam.s), 0, 7); cx.fillStyle = w ? "#ffc53d" : "#3ee07a"; cx.fill(); }
+  const mm = Math.floor(snap.t/60), ss = Math.floor(snap.t%60);
+  $("clock").textContent = `Traffic clock ${String(Math.floor(mm/60)+7).padStart(2,"0")}:${String(mm%60).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;
+  const yb = $("youbox");
+  if (you) { yb.style.display = "block"; const lt = you.light ? `${{G:"green",g:"green",y:"amber",r:"red",u:"red"}[you.light.state] || "red"} light in ${you.light.dist} m` : "no more lights";
+    yb.innerHTML = `<b style="color:var(--you)">Your car</b> ${you.speed} km/h · ${lt} · waited ${you.waited} s`; } else yb.style.display = "none";
+}
+function frame(now) {
+  const dt = (now - lastT)/1000; lastT = now;
+  if (!live) {
+    const R = window.REPLAY?.[plan];
+    if (R) { if (running) { rAcc += dt*speed; while (rAcc >= .5) { rAcc -= .5; rIdx = (rIdx+1) % R.length; } } snap = R[rIdx]; }
+  }
+  draw(); requestAnimationFrame(frame);
+}
+boot(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
