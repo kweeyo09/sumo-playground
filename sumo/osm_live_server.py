@@ -24,7 +24,7 @@ from collections import defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 
 SUMO_DIR = Path(__file__).resolve().parent
@@ -35,14 +35,35 @@ SUMO_TOOLS = SUMO_HOME / "tools"
 if SUMO_TOOLS.is_dir() and str(SUMO_TOOLS) not in sys.path:
     sys.path.insert(0, str(SUMO_TOOLS))
 
-DEFAULT_FIXED_NETWORK = PROJECT_DIR / "osm" / "phaya_thai_fixed.net.xml"
-DEFAULT_ACTUATED_NETWORK = PROJECT_DIR / "osm" / "phaya_thai_new.net.xml"
-DEFAULT_ROUTES = SUMO_DIR / "bma_mhorleng_oct27_am.rou.xml"
+DEFAULT_FIXED_NETWORK = PROJECT_DIR / "osm" / "phaya_thai_corridor_fixed.net.xml"
+DEFAULT_ACTUATED_NETWORK = PROJECT_DIR / "osm" / "phaya_thai_corridor_actuated.net.xml"
+DEFAULT_ROUTES = SUMO_DIR / "phaya_thai_corridor_bma.rou.xml"
 STEP_LENGTH = 0.5
-EXTEND_ROUTE_METRES = 300.0
+EXTEND_ROUTE_METRES = 0.0
 DEFAULT_PORT = 8765
 MAX_BODY_BYTES = 16_384
 PHONE_VEHICLE_PREFIX = "phone_moto"
+SIMULATION_END = 7200
+
+CORRIDOR_SIGNAL_GROUPS = [
+    {
+        "name": "South crossing · Phaya Thai / Phetchaburi",
+        "ids": ("1714885722", "1714885724", "1714885726", "1714885727", "1714885732", "1714885736", "1714885738"),
+    },
+    {
+        "name": "Phaya Thai Road × Sri Ayutthaya Road",
+        "ids": ("joinedS_3144129322_3144129323_360167257_66269499", "66269499", "360167257", "3144129322", "3144129323"),
+    },
+    {
+        "name": "Victory Monument",
+        "ids": (
+            "joinedS_1388499761_2138802454", "joinedS_1388522962_1395829411",
+            "joinedS_1689371215_957806334", "joinedS_1689371225_1689371231",
+            "2327064771", "957806334", "1388499761", "1388522962", "1395829411",
+            "1689371215", "1689371225", "1689371231", "2138802454",
+        ),
+    },
+]
 
 try:
     import traci  # type: ignore[import-not-found]
@@ -199,12 +220,13 @@ def _make_long_routes(net_path: Path, route_path: Path, target_m: float = EXTEND
         prefix: list[str] = []
         suffix: list[str] = []
         core = set(edges)
-        upstream_path = _shortest_extension(upstream.get(edges[0], []), upstream, lengths, target_m, core, reverse=True)
-        downstream_path = _shortest_extension(downstream.get(edges[-1], []), downstream, lengths, target_m, core)
-        if upstream_path:
-            prefix = upstream_path
-        if downstream_path:
-            suffix = downstream_path
+        if target_m > 0:
+            upstream_path = _shortest_extension(upstream.get(edges[0], []), upstream, lengths, target_m, core, reverse=True)
+            downstream_path = _shortest_extension(downstream.get(edges[-1], []), downstream, lengths, target_m, core)
+            if upstream_path:
+                prefix = upstream_path
+            if downstream_path:
+                suffix = downstream_path
         expanded = prefix + edges + suffix
         route.set("edges", " ".join(expanded))
         report["routes"][route_id] = {
@@ -233,7 +255,7 @@ def _make_long_routes(net_path: Path, route_path: Path, target_m: float = EXTEND
     return output, report
 
 
-def _network_metadata(net_path: Path) -> dict[str, Any]:
+def _network_metadata(net_path: Path, route_path: Path | None = None) -> dict[str, Any]:
     if not net_path.is_file():
         return {
             "label": "Phaya Thai OSM network unavailable",
@@ -247,6 +269,43 @@ def _network_metadata(net_path: Path) -> dict[str, Any]:
         }
 
     root = ET.parse(net_path).getroot()
+    route_edge_ids: set[str] = set()
+    if route_path is not None and route_path.is_file():
+        try:
+            route_root = ET.parse(route_path).getroot()
+            route_edge_ids = {
+                edge_id
+                for route in route_root.findall("route")
+                for edge_id in (route.get("edges") or "").split()
+            }
+        except ET.ParseError:
+            route_edge_ids = set()
+
+    # Render a readable corridor map rather than serializing the full OSM
+    # network (thousands of edges) on every API poll. Keep all route edges and
+    # nearby roads within a 110 m envelope for visible junction approaches.
+    route_points: list[tuple[float, float]] = []
+    if route_edge_ids:
+        for edge in root.findall("edge"):
+            if edge.get("id") not in route_edge_ids:
+                continue
+            for lane in edge.findall("lane"):
+                try:
+                    route_points.extend(
+                        (float(x), float(y))
+                        for x, y in (token.split(",", 1) for token in (lane.get("shape") or "").split())
+                    )
+                except ValueError:
+                    continue
+    focus_bounds = None
+    if route_points:
+        focus_bounds = (
+            min(point[0] for point in route_points) - 110.0,
+            max(point[0] for point in route_points) + 110.0,
+            min(point[1] for point in route_points) - 110.0,
+            max(point[1] for point in route_points) + 110.0,
+        )
+
     edge_drawables: list[dict[str, Any]] = []
     all_points: list[tuple[float, float]] = []
     lane_lookup: dict[str, dict[str, str]] = {}
@@ -254,6 +313,22 @@ def _network_metadata(net_path: Path) -> dict[str, Any]:
         edge_id = edge.get("id", "")
         if not edge_id or edge_id.startswith(":") or edge.get("function") == "internal":
             continue
+        if focus_bounds is not None and edge_id not in route_edge_ids:
+            shape_points: list[tuple[float, float]] = []
+            for lane in edge.findall("lane"):
+                try:
+                    shape_points.extend(
+                        (float(x), float(y))
+                        for x, y in (token.split(",", 1) for token in (lane.get("shape") or "").split())
+                    )
+                except ValueError:
+                    continue
+            if not shape_points:
+                continue
+            min_x, max_x = min(x for x, _ in shape_points), max(x for x, _ in shape_points)
+            min_y, max_y = min(y for _, y in shape_points), max(y for _, y in shape_points)
+            if max_x < focus_bounds[0] or min_x > focus_bounds[1] or max_y < focus_bounds[2] or min_y > focus_bounds[3]:
+                continue
         drivable_lines: list[list[tuple[float, float]]] = []
         for lane in edge.findall("lane"):
             lane_lookup[lane.get("id", "")] = lane.attrib
@@ -319,7 +394,50 @@ def _network_metadata(net_path: Path) -> dict[str, Any]:
             "label": "SUMO signalized junction (phase plan generated by netconvert)",
         })
 
-    if all_points:
+    corridor_intersections: list[dict[str, Any]] = []
+    for group_index, group in enumerate(CORRIDOR_SIGNAL_GROUPS, start=1):
+        group_ids = set(group["ids"])
+        members = []
+        for item in intersections:
+            junction_tokens = set(item["id"].split("_"))
+            tls_id = item.get("tls_id") or ""
+            tls_tokens = set(tls_id.split("_"))
+            if (
+                item["id"] in group_ids
+                or tls_id in group_ids
+                or junction_tokens.intersection(group_ids)
+                or tls_tokens.intersection(group_ids)
+            ):
+                members.append(item)
+        if members:
+            x = sum(item["x"] for item in members) / len(members)
+            y = sum(item["y"] for item in members) / len(members)
+        elif route_points:
+            # Keep a group visible even if netconvert changes internal TLS IDs.
+            x = sum(point[0] for point in route_points) / len(route_points)
+            y = sum(point[1] for point in route_points) / len(route_points)
+        else:
+            continue
+        corridor_intersections.append({
+            "id": f"corridor_{group_index}",
+            "corridor_index": group_index,
+            "name": group["name"],
+            "x": round(x, 2),
+            "y": round(y, 2),
+            "type": "traffic_light_complex",
+            "traffic_light": True,
+            "tls_ids": sorted({item["tls_id"] for item in members if item.get("tls_id")}),
+            "member_count": len(members),
+        })
+
+    if focus_bounds is not None:
+        bounds = {
+            "minX": round(focus_bounds[0], 2),
+            "maxX": round(focus_bounds[1], 2),
+            "minY": round(focus_bounds[2], 2),
+            "maxY": round(focus_bounds[3], 2),
+        }
+    elif all_points:
         bounds = {
             "minX": round(min(point[0] for point in all_points), 2),
             "maxX": round(max(point[0] for point in all_points), 2),
@@ -336,6 +454,8 @@ def _network_metadata(net_path: Path) -> dict[str, Any]:
         "label": "Phaya Thai OSM-derived road network",
         "kind": "osm",
         "traffic_light_count": len(junctions),
+        "corridor_junction_count": len(corridor_intersections),
+        "corridor_intersections": corridor_intersections,
         "signal_program_count": len(programs),
         "intersections": intersections,
         "bounds": bounds,
@@ -343,7 +463,8 @@ def _network_metadata(net_path: Path) -> dict[str, Any]:
         "source": f"OpenStreetMap-derived SUMO network · {net_path.name}",
         "source_file": str(net_path),
         "description": (
-            f"OSM-derived network; {len(junctions)} SUMO signalized junctions and {len(programs)} generated signal programs. "
+            f"Three physical signal complexes from the Phaya Thai south crossing through Sri Ayutthaya to Victory Monument; "
+            f"{len(junctions)} SUMO TLS nodes are grouped into {len(corridor_intersections)} corridor junctions. "
             "Signal locations come from OSM tags, but phase durations are netconvert-generated, not observed timings."
         ),
         "coordinate_system": location.get("projParameter", "SUMO network coordinates") if location is not None else "SUMO metres",
@@ -353,6 +474,7 @@ def _network_metadata(net_path: Path) -> dict[str, Any]:
         "pedestrian_signal_modelled": False,
         "motorcycle_only_signal_group_modelled": False,
         "controlled_edges": {key: sorted(value) for key, value in controlled_edges.items()},
+        "map_focus": "Route corridor with nearby roads in a 110 m buffer.",
     }
 
 
@@ -387,9 +509,13 @@ class SumoEngine:
         self.sim_time = 0.0
         self.error: str | None = TRACI_IMPORT_ERROR or None
         self.last_error: str | None = None
-        self.network: dict[str, Any] = _network_metadata(self.fixed_network)
+        self.network: dict[str, Any] = _network_metadata(self.fixed_network, self.route_file)
         self.route_report: dict[str, Any] = {}
         self.route_tempdir: Path | None = None
+        self.tripinfo_path: Path | None = None
+        self.results: dict[str, dict[str, Any]] = {}
+        self.vehicles_departed = 0
+        self.completed_trips = 0
         self.phone_vehicle_id: str | None = None
         self.phone_vehicle_generation = 0
         self.phone_route_id: str | None = None
@@ -457,10 +583,11 @@ class SumoEngine:
             "scenarios": {
                 "baseline": {"supported": True},
                 "responsive": {"supported": True},
+                "ai_optimized": {"supported": False, "reason": "A bounded plan search is not yet available for this OSM corridor."},
                 "proposal": {"supported": False, "reason": PROPOSAL_REASON},
             },
             "data_provenance": self._provenance(),
-            "results": {},
+            "results": json.loads(json.dumps(self.results)),
             "error": self.error,
         }
 
@@ -472,17 +599,51 @@ class SumoEngine:
             "motorcycles": "40% motorcycle share is imputed from the existing prototype assumption; BMA workbook does not report motorcycle counts.",
             "pedestrians": "No pedestrian count or person flows are included; pedestrian wait metrics are unavailable.",
             "signal_plan": "Static/actuated phases are generated by netconvert from OSM geometry/tags; they are not measured signal timings.",
-            "route_allocation": "Observed road totals are split over four model movements; runtime paths extend the route templates using network connections.",
+            "route_allocation": "Observed Mhorleng totals are split evenly between two full corridor directions. This is an assumption because the count site is not on this corridor.",
+            "reference": {
+                "id": "bma_mhorleng_2026-10-27_am",
+                "source": "Traffic volume data/Oct2026.xlsx",
+                "source_url": "https://traffic.bangkok.go.th/re_intersection/intersection/intersection.html",
+                "site": "Mhorleng intersection",
+                "date": "27 October 2026",
+                "period": "07:00–09:00",
+                "observed_total": 9653,
+                "classes": {
+                    "passenger_cars": 7338,
+                    "vans_pickups": 2016,
+                    "large_buses": 148,
+                    "trucks": 86,
+                    "three_wheelers": 65,
+                },
+                "motorcycles_imputed": 6435,
+                "site_match": False,
+                "note": "Proxy profile only; the Mhorleng count site is about 880 m from the nearest modeled signal. Motorcycles are imputed, not observed.",
+            },
+            "public_alternatives": [
+                {
+                    "title": "BMA monthly intersection traffic-volume archive",
+                    "url": "https://traffic.bangkok.go.th/re_intersection/intersection/intersection.html",
+                    "description": "Official Bangkok traffic-volume page, separate from data.go.th; monthly XLSX/PDF archives are listed from 2016 to present.",
+                },
+                {
+                    "title": "BMA 2021 intersection traffic-count report",
+                    "url": "https://traffic.bangkok.go.th/TrafficINFO/TrafficStat/015.pdf",
+                    "year": 2021,
+                    "description": "Includes named Phaya Thai/Ratchathewi/Phetchaburi and Victory Monument records, vehicle classes, and time windows; no motorcycle/pedestrian counts or signal timings.",
+                },
+            ],
         }
 
     def _update_static_state(self) -> None:
         self.error = self._config_error(self.scenario)
-        self.network = _network_metadata(self._scenario_network(self.scenario))
+        self.network = _network_metadata(self._scenario_network(self.scenario), self.route_file)
         self.snapshot = self._empty_snapshot()
 
-    def get_state(self) -> dict[str, Any]:
+    def get_state(self, include_network: bool = True) -> dict[str, Any]:
         with self.state_lock:
             state = json.loads(json.dumps(self.snapshot))
+        if not include_network:
+            state.pop("network", None)
         state["connected"] = self.conn is not None
         state["running"] = self.status == "running"
         state["sim_time"] = round(self.sim_time, 2)
@@ -494,8 +655,10 @@ class SumoEngine:
         state["scenarios"] = {
             "baseline": {"supported": True},
             "responsive": {"supported": True},
+            "ai_optimized": {"supported": False, "reason": "A bounded plan search is not yet available for this OSM corridor."},
             "proposal": {"supported": False, "reason": PROPOSAL_REASON},
         }
+        state["results"] = json.loads(json.dumps(self.results))
         if self.route_report:
             state["route_report"] = self.route_report
         return state
@@ -544,6 +707,7 @@ class SumoEngine:
         if self.route_tempdir is not None:
             shutil.rmtree(self.route_tempdir, ignore_errors=True)
             self.route_tempdir = None
+            self.tripinfo_path = None
 
     def _start(self, scenario: str | None = None, seed: int | None = None) -> None:
         if scenario:
@@ -570,13 +734,15 @@ class SumoEngine:
         try:
             runtime_route, self.route_report = _make_long_routes(net_path, self.route_file)
             self.route_tempdir = runtime_route.parent
-            self.network = _network_metadata(net_path)
+            self.network = _network_metadata(net_path, self.route_file)
+            self.tripinfo_path = runtime_route.parent / "tripinfo.xml"
             command = [
                 self.binary,
                 "-n", str(net_path),
                 "-r", str(runtime_route),
                 "--step-length", str(STEP_LENGTH),
-                "--end", "7200",
+                "--end", str(SIMULATION_END),
+                "--tripinfo-output", str(self.tripinfo_path),
                 "--seed", str(self.seed),
                 "--lateral-resolution", "0.8",
                 "--collision.check-junctions", "true",
@@ -590,7 +756,11 @@ class SumoEngine:
             label = "phaya-thai-live"
             # Keep configuration failures fast and visible; TraCI otherwise
             # retries a blocked/unreachable local socket for up to a minute.
-            traci.start(command, label=label, verbose=False, numRetries=5)  # type: ignore[union-attr]
+            traci_port = os.environ.get("SUMO_TRACI_PORT")
+            start_options: dict[str, Any] = {"label": label, "verbose": False, "numRetries": 5}
+            if traci_port:
+                start_options["port"] = int(traci_port)
+            traci.start(command, **start_options)  # type: ignore[union-attr]
             self.conn = traci.getConnection(label)  # type: ignore[union-attr]
             self.sim_time = 0.0
             self.status = "running"
@@ -605,14 +775,19 @@ class SumoEngine:
             self.spillback_events = 0
             self.spillback_active.clear()
             self.max_queue_m = 0.0
+            self.vehicles_departed = 0
+            self.completed_trips = 0
             self._inject_phone_vehicle()
             self.snapshot = self._build_snapshot()
         except Exception as exc:
             self._clear_connection()
+            message = f"Could not start SUMO/TraCI: {exc}"
             self.status = "error"
-            self.error = f"Could not start SUMO/TraCI: {exc}"
+            self.error = message
             self._update_static_state()
-            raise RuntimeError(self.error) from exc
+            self.error = message
+            self.snapshot["error"] = message
+            raise RuntimeError(message) from exc
 
     def _choose_phone_route(self) -> str | None:
         try:
@@ -716,16 +891,65 @@ class SumoEngine:
             return
         self.conn.simulationStep()
         self.sim_time = float(self.conn.simulation.getTime())
+        try:
+            self.vehicles_departed += sum(
+                1 for vehicle_id in self.conn.simulation.getDepartedIDList()
+                if not vehicle_id.startswith(PHONE_VEHICLE_PREFIX)
+            )
+            self.completed_trips += sum(
+                1 for vehicle_id in self.conn.simulation.getArrivedIDList()
+                if not vehicle_id.startswith(PHONE_VEHICLE_PREFIX)
+            )
+        except Exception:
+            pass
         self._apply_drive()
         if self.phone_vehicle_id not in self.conn.vehicle.getIDList():
             # Keep the phone demo usable after the controlled route reaches its
             # destination; unique IDs avoid reusing SUMO's retired vehicle ID.
             self.phone_vehicle_id = None
-            if self.sim_time < 7199.0:
+            if self.sim_time < SIMULATION_END - 1.0:
                 self._inject_phone_vehicle()
-        self.snapshot = self._build_snapshot()
-        if self.sim_time >= 7200.0:
+        if self.sim_time >= SIMULATION_END:
             self.status = "finished"
+            self._record_completed_run()
+        self.snapshot = self._build_snapshot()
+
+    def _record_completed_run(self) -> None:
+        if self.tripinfo_path is None or not self.tripinfo_path.is_file():
+            return
+        try:
+            tripinfo = ET.parse(self.tripinfo_path).getroot()
+        except (ET.ParseError, OSError):
+            return
+        trips = [
+            item for item in tripinfo.findall("tripinfo")
+            if not (item.get("id") or "").startswith(PHONE_VEHICLE_PREFIX)
+        ]
+        delay_values = []
+        bus_delay_values = []
+        for item in trips:
+            try:
+                delay = max(0.0, float(item.get("timeLoss", "0")))
+            except ValueError:
+                continue
+            delay_values.append(delay)
+            if item.get("vType") == "bus":
+                bus_delay_values.append(delay)
+        if not trips:
+            return
+        self.results[self.scenario] = {
+            "status": f"Recorded · seed {self.seed} · completed trips",
+            "seed": self.seed,
+            "mean_delay_s": round(sum(delay_values) / len(delay_values), 1) if delay_values else None,
+            "p95_delay_s": self._percentile95(delay_values) if delay_values else None,
+            "stops": self.stop_count,
+            "max_queue_m": round(self.max_queue_m, 1),
+            "spillback_events": self.spillback_events,
+            "bus_delay_s": round(sum(bus_delay_values) / len(bus_delay_values), 1) if bus_delay_values else None,
+            "ped_wait_s": None,
+            "completed_trips": len(trips),
+            "vehicles_departed": self.vehicles_departed,
+        }
 
     def _apply_drive(self) -> None:
         if self.conn is None or not self.phone_vehicle_id:
@@ -907,11 +1131,14 @@ class SumoEngine:
                 "ped_p95_wait_s": None,
                 "ped_waiting": None if not pedestrian_present else sum(1 for person in persons if person["waiting"]),
                 "bus_trips": len(bus_delays),
+                "vehicles_departed": self.vehicles_departed,
+                "completed_trips": self.completed_trips,
+                "vehicles_in_network": sum(1 for item in vehicles if not item["id"].startswith(PHONE_VEHICLE_PREFIX)),
                 "notes": self.queue_estimate_notes,
             },
             "network": network_snapshot,
             "data_provenance": self._provenance(),
-            "results": {},
+            "results": json.loads(json.dumps(self.results)),
             "error": self.error or self.last_error,
         }
 
@@ -958,9 +1185,12 @@ class ApiHandler(BaseHTTPRequestHandler):
         return decoded
 
     def do_GET(self) -> None:  # noqa: N802
-        path = urlsplit(self.path).path.rstrip("/") or "/"
+        request = urlsplit(self.path)
+        path = request.path.rstrip("/") or "/"
         if path == "/api/state":
-            self._json(200, self.engine.get_state())
+            query = parse_qs(request.query)
+            include_network = query.get("include_network", ["1"])[0].lower() not in {"0", "false", "no"}
+            self._json(200, self.engine.get_state(include_network=include_network))
             return
         if path == "/api/health":
             self._json(200, {

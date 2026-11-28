@@ -87,7 +87,7 @@
     navigator.sendBeacon?.("/api/drive", new Blob([JSON.stringify({ steer: 0, throttle: 0, brake: 0 })], { type: "application/json" }));
   });
 
-  fetch("/api/state").then(response => response.json()).then(state => {
+  fetch("/api/state?include_network=0").then(response => response.json()).then(state => {
     if (state.connected) {
       connection.classList.add("connected");
       connection.innerHTML = "<i></i> LINKED";

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Corridor routes derived from the larger Phaya Thai Road.osm import.
+  Northbound: 185059751#0 -> 169358699#1 (~1.56 km).
+  Southbound: 169358699#1 -> 481010902#1 (~1.54 km).
+  Each path passes the south crossing, Phaya Thai/Sri Ayutthaya, and Victory
+  Monument signal complexes. Oct 2026 BMA Mhorleng class volumes are split
+  evenly between directions as a proxy; the source site is not this corridor.
+  Motorcycle volume is imputed at the prototype's 40% share; no pedestrians.
+-->
+<routes>
+  <vType id="car" vClass="passenger" accel="2.6" decel="4.5" length="4.6" width="1.8" maxSpeed="16.7" sigma="0.5"/>
+  <vType id="van_pickup" vClass="passenger" accel="2.2" decel="4.5" length="5.2" width="2.0" maxSpeed="16.7" sigma="0.5"/>
+  <vType id="bus" vClass="bus" accel="1.2" decel="4.0" length="11.5" width="2.5" maxSpeed="13.9" sigma="0.5"/>
+  <vType id="truck" vClass="truck" accel="1.1" decel="4.0" length="8.0" width="2.4" maxSpeed="13.9" sigma="0.5"/>
+  <vType id="three_wheeler" vClass="passenger" accel="1.8" decel="4.2" length="3.0" width="1.3" maxSpeed="13.9" sigma="0.7"/>
+  <vType id="motorcycle" vClass="motorcycle" accel="2.8" decel="4.8" length="2.2" width="0.8" maxSpeed="16.7" sigma="0.6"/>
+  <route id="northbound" edges="185059751#0 185059751#1 185059751#2 481010901 481527561#0 481527561#1 157801903#0 -222121067#3 -222121067#2 -222121067#1 222121081#0 222121081#1 222121081#2 150890448#1 157801902#0 157801902#1 157801902#2 481527562 481010899#0 481010899#1 481010899#2 309100308#0 309100308#1 309100308#2 309100308#3 309100308#4 309100308#5 309100308#6 309100308#7 309100308#8 309100308#9 309100308#10 987561964#0 987561964#1 987561964#2 987561964#3 309100303 309100307 1024938031#0 1024938031#1 479211731#0 479211731#1 479211731#2 479211731#3 479211731#4 479211731#5 479211731#6 479211731#7 223847145#0 223847145#1 223847145#2 223847145#3 223847145#4 223847145#5 1157579541 314428561 680647038#0 680647038#1 1024938030 1024938029 32007064 125742326 627055039 627055038 32006453#0 32006453#1 158185331#0 158185331#1 693809573 627055035 627055034#0 627055034#1 169358699#0 169358699#1"/>
+  <route id="southbound" edges="169358699#1 169358699#2 1025536233#0 1025536233#1 125742325 125742326 627055039 627055038 32006453#0 32006453#1 158185331#0 158185331#1 693809573 627055035 627055034#0 627055034#1 -158185332 626846719#0 626846719#1 1217021269#8 175282281 174185881 1024938030 680647037#0 680647037#1 1024210477 314428562#0 314428562#1 82251718 1010499604 24678689 835519383#0 835519383#1 835519383#2 223847141 314425381#0 314425381#1 314425381#2 314425381#3 314425381#4 314425381#5 309100304#0 309100304#1 309100305 479211733 309100309 846320595#0 846320595#1 987561963#0 987561963#1 987561963#2 987561965#0 987561965#1 987561965#2 987561965#3 987561965#4 987561965#5 987561965#6 987561965#7 309100306#0 309100306#1 309100306#2 157800029 481010902#0 481010902#1"/>
+  <flow id="car_northbound" type="car" route="northbound" begin="0" end="7200" probability="0.50958334" departLane="best" departSpeed="max"/>
+  <flow id="car_southbound" type="car" route="southbound" begin="0" end="7200" probability="0.50958334" departLane="best" departSpeed="max"/>
+  <flow id="van_pickup_northbound" type="van_pickup" route="northbound" begin="0" end="7200" probability="0.14000000" departLane="best" departSpeed="max"/>
+  <flow id="van_pickup_southbound" type="van_pickup" route="southbound" begin="0" end="7200" probability="0.14000000" departLane="best" departSpeed="max"/>
+  <flow id="bus_northbound" type="bus" route="northbound" begin="0" end="7200" probability="0.01027778" departLane="best" departSpeed="max"/>
+  <flow id="bus_southbound" type="bus" route="southbound" begin="0" end="7200" probability="0.01027778" departLane="best" departSpeed="max"/>
+  <flow id="truck_northbound" type="truck" route="northbound" begin="0" end="7200" probability="0.00597222" departLane="best" departSpeed="max"/>
+  <flow id="truck_southbound" type="truck" route="southbound" begin="0" end="7200" probability="0.00597222" departLane="best" departSpeed="max"/>
+  <flow id="three_wheeler_northbound" type="three_wheeler" route="northbound" begin="0" end="7200" probability="0.00451389" departLane="best" departSpeed="max"/>
+  <flow id="three_wheeler_southbound" type="three_wheeler" route="southbound" begin="0" end="7200" probability="0.00451389" departLane="best" departSpeed="max"/>
+  <flow id="motorcycle_northbound" type="motorcycle" route="northbound" begin="0" end="7200" probability="0.44689814" departLane="best" departSpeed="max"/>
+  <flow id="motorcycle_southbound" type="motorcycle" route="southbound" begin="0" end="7200" probability="0.44689814" departLane="best" departSpeed="max"/>
+</routes>
