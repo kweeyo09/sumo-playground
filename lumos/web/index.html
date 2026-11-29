@@ -153,14 +153,18 @@ function chip(w) { const g = grade(w); return `<span class="chip"><b style="back
 function renderBench() {
   const C = PLANS.map(([p]) => cmp(p));
   if (!C[0]) { $("btable").innerHTML = "<tr><td>Benchmark loading…</td></tr>"; return; }
-  let h = "<tr><th>Junction</th>" + PLANS.map(([p, t]) => `<th class="${p === plan ? "on" : ""}">${t.toUpperCase()}</th>`).join("") + "</tr>";
+  let wi = 0; C.forEach((c, i) => { if (c.corridor_wait_s < C[wi].corridor_wait_s) wi = i; });
+  let h = "<tr><th>Junction</th>" + PLANS.map(([p, t], i) => `<th class="${p === plan ? "on" : ""}">${i === wi ? "🏆 " : ""}${t.toUpperCase()}</th>`).join("") + "</tr>";
   C[0].junctions.forEach((j, i) => { h += `<tr><td>${j.name}</td>` + C.map(c => `<td>${chip(c.junctions[i].wait_s)}</td>`).join("") + "</tr>"; });
   h += `<tr class="total"><td>Whole road</td>` + C.map(c => `<td>${chip(c.corridor_wait_s)}</td>`).join("") + "</tr>";
   $("btable").innerHTML = h;
   $("scale").innerHTML = BANDS.map(([g, s]) => `<div style="background:${GCOL[g]}">${g}<small>${s}</small></div>`).join("");
-  const cur = C[0].corridor_wait_s, lum = C[2].corridor_wait_s, cut = Math.round(100 * (cur - lum) / cur);
-  $("headline").innerHTML = cut > 0 ? `<b>${cut}% less waiting</b><span>with Lumos lights vs. today: ${Math.round(cur)}s → ${Math.round(lum)}s per car</span>`
-                                    : `<b>${Math.round(lum)}s</b><span>average wait per car with Lumos</span>`;
+  const cur = C[0].corridor_wait_s; let bi = 0; C.forEach((c, i) => { if (c.corridor_wait_s < C[bi].corridor_wait_s) bi = i; });
+  const best = C[bi].corridor_wait_s, cut = Math.round(100 * (cur - best) / cur);
+  const stuck = C[0].junctions.filter((j, i) => C.every(c => grade(c.junctions[i].wait_s) === "F")).map(j => j.name);
+  $("headline").innerHTML = (bi ? `<b>${PLANS[bi][1]} lights: ${cut}% less waiting</b><span>${Math.round(cur)}s → ${Math.round(best)}s per car, compared with today.</span>`
+                                : `<b>Today's lights are best here</b><span>${Math.round(cur)}s per car.</span>`) +
+    (stuck.length ? `<span style="display:block;margin-top:6px;color:#ffb3a8">${stuck.join(", ")} stays F with every timing: it needs more road space, not new timing.</span>` : "");
 }
 function renderKpis() {
   const m = (live && metrics && metrics.minutes > .5) ? metrics : cmp(plan); if (!m) return;

@@ -149,74 +149,74 @@
  },
  "lumos": {
   "am": {
-   "corridor_wait_s": 57.2,
-   "stops_per_trip": 2.9,
-   "ped_wait_s": 44.6,
-   "avg_speed_kmh": 17.0,
-   "bus_speed_kmh": 19.5,
+   "corridor_wait_s": 53.6,
+   "stops_per_trip": 2.7,
+   "ped_wait_s": 49.8,
+   "avg_speed_kmh": 17.6,
+   "bus_speed_kmh": 19.4,
    "junctions": [
     {
      "name": "Phetchaburi",
-     "wait_s": 132.0,
-     "max_queue_cars": 240
+     "wait_s": 141.8,
+     "max_queue_cars": 294
     },
     {
      "name": "Si Ayutthaya",
-     "wait_s": 28.8,
-     "max_queue_cars": 76
+     "wait_s": 16.9,
+     "max_queue_cars": 44
     },
     {
      "name": "Yothi",
-     "wait_s": 10.8,
-     "max_queue_cars": 28
+     "wait_s": 2.3,
+     "max_queue_cars": 10
     }
    ]
   },
   "day": {
-   "corridor_wait_s": 48.7,
-   "stops_per_trip": 2.3,
-   "ped_wait_s": 45.0,
-   "avg_speed_kmh": 18.8,
-   "bus_speed_kmh": 11.1,
+   "corridor_wait_s": 45.3,
+   "stops_per_trip": 2.0,
+   "ped_wait_s": 50.8,
+   "avg_speed_kmh": 19.6,
+   "bus_speed_kmh": 12.8,
    "junctions": [
     {
      "name": "Phetchaburi",
-     "wait_s": 111.0,
-     "max_queue_cars": 240
+     "wait_s": 121.0,
+     "max_queue_cars": 275
     },
     {
      "name": "Si Ayutthaya",
-     "wait_s": 23.0,
-     "max_queue_cars": 62
+     "wait_s": 13.2,
+     "max_queue_cars": 40
     },
     {
      "name": "Yothi",
-     "wait_s": 11.9,
-     "max_queue_cars": 26
+     "wait_s": 1.9,
+     "max_queue_cars": 10
     }
    ]
   },
   "pm": {
-   "corridor_wait_s": 52.0,
-   "stops_per_trip": 2.0,
-   "ped_wait_s": 44.4,
-   "avg_speed_kmh": 19.1,
-   "bus_speed_kmh": 12.9,
+   "corridor_wait_s": 43.9,
+   "stops_per_trip": 1.7,
+   "ped_wait_s": 45.7,
+   "avg_speed_kmh": 20.5,
+   "bus_speed_kmh": 12.4,
    "junctions": [
     {
      "name": "Phetchaburi",
-     "wait_s": 123.8,
-     "max_queue_cars": 224
+     "wait_s": 115.8,
+     "max_queue_cars": 256
     },
     {
      "name": "Si Ayutthaya",
-     "wait_s": 21.6,
-     "max_queue_cars": 52
+     "wait_s": 13.3,
+     "max_queue_cars": 41
     },
     {
      "name": "Yothi",
-     "wait_s": 10.4,
-     "max_queue_cars": 32
+     "wait_s": 2.3,
+     "max_queue_cars": 8
     }
    ]
   }
