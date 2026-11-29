@@ -1,0 +1,11 @@
+<additional>
+  <!-- BMA counts have no motorbikes: we add 0.6 per 4-wheeler (assumption). Taxis ~15% of cars (assumption). -->
+  <vTypeDistribution id="mix">
+    <vType id="moto" vClass="motorcycle" length="2.2" width="0.8" minGap="1.0" accel="3.0" decel="6.0" sigma="0.6" maxSpeed="25" speedFactor="normc(1.1,0.15,0.8,1.5)" latAlignment="arbitrary" minGapLat="0.3" lcSublane="2" lcPushy="0.8" probability="0.375"/>
+    <vType id="car" vClass="passenger" length="4.6" accel="2.6" decel="4.5" sigma="0.5" speedFactor="normc(1.05,0.12,0.8,1.4)" probability="0.53"/>
+    <vType id="taxi" vClass="taxi" length="4.7" accel="2.6" decel="4.5" sigma="0.6" speedFactor="normc(1.08,0.12,0.8,1.4)" probability="0.095"/>
+  </vTypeDistribution>
+  <vType id="bus" vClass="bus" length="11.5" accel="1.2" decel="4.0" sigma="0.4" speedFactor="normc(0.9,0.08,0.7,1.1)" color="77,163,255"/>
+  <vType id="you" vClass="motorcycle" length="2.2" width="0.8" accel="3.0" decel="6.0" sigma="0" color="255,79,216" latAlignment="center"/>
+  <vType id="ped" vClass="pedestrian" speed="1.25" speedDev="0.2"/>
+</additional>

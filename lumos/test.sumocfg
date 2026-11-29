@@ -1,0 +1,2 @@
+<configuration><input><net-file value="street.net.xml"/><additional-files value="types.add.xml"/><route-files value="veh_am.rou.xml,bus_am.rou.xml,ped.rou.xml"/></input>
+<time><end value="900"/><step-length value="0.5"/></time><processing><lateral-resolution value="0.8"/><time-to-teleport value="180"/><ignore-route-errors value="true"/></processing></configuration>

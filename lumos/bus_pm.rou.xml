@@ -1,0 +1,5 @@
+<routes>
+  <!-- buses per hour on Phaya Thai from BMA counts (7.0/h, at least 4/h) -->
+  <flow id="busS" type="bus" begin="0" end="3600" period="514" from="835519383#1" to="806664809#1" departLane="best"/>
+  <flow id="busN" type="bus" begin="0" end="3600" period="514" from="159378391#0" to="223847145#2" departLane="best"/>
+</routes>

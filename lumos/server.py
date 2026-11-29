@@ -1,0 +1,107 @@
+"""Lumos live server: runs SUMO on the real Phaya Thai street and serves the one-page web app.
+
+    pip install eclipse-sumo traci
+    python server.py                 -> http://localhost:8000
+On Render/any host the port comes from $PORT. Optional: OPENAI_API_KEY (env var or lumos/.env) for the analyst.
+"""
+import json, os, threading, time, urllib.parse, urllib.request
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WEB = os.path.join(HERE, "web")
+PORT = int(os.environ.get("PORT", 8000))
+
+def load_env(path=os.path.join(HERE, ".env")):
+    if not os.path.exists(path): return
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1); os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+load_env()
+from engine import Engine
+
+class Sim:
+    def __init__(self):
+        self.lock = threading.RLock()
+        self.running, self.speed, self.plan, self.period = False, 1, "current", "am"
+        self.eng, self.snap, self.n, self.metrics = None, None, 0, None
+        self.reset()
+        threading.Thread(target=self.loop, daemon=True).start()
+    def reset(self):
+        with self.lock:
+            if self.eng: self.eng.close()
+            self.n += 1
+            self.eng = Engine(self.plan, period=self.period, label=f"live{self.n}")
+            for _ in range(int(os.environ.get("WARMUP_STEPS", 360))): self.eng.step()   # warm-up so the street isn't empty
+            self.eng.reset_stats(); self.snap = self.eng.snapshot(); self.metrics = self.eng.metrics()
+    def loop(self):
+        k = 0
+        while True:
+            t0 = time.time()
+            if self.running:
+                with self.lock:
+                    for _ in range(self.speed): self.eng.step()
+                    self.snap = self.eng.snapshot()
+                    k += 1
+                    if k % 4 == 0: self.metrics = self.eng.metrics()
+            time.sleep(max(0.0, 0.5 - (time.time() - t0)))
+    def state(self):
+        with self.lock:
+            return {"mode": "live", "running": self.running, "plan": self.plan, "period": self.period, "speed": self.speed,
+                    "snap": self.snap, "metrics": self.metrics, "ai": bool(os.environ.get("OPENAI_API_KEY"))}
+
+sim, START_ERROR = None, None
+def boot():
+    global sim, START_ERROR
+    try: sim = Sim(); print("  SUMO is running.")
+    except BaseException as e: START_ERROR = repr(e); print("  SUMO failed to start:", e)
+
+def explain(question):
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key: return None
+    st = sim.state()
+    try: compare = json.load(open(os.path.join(WEB, "data", "compare.json")))
+    except Exception: compare = {}
+    ctx = {"plan": st["plan"], "time": st["period"], "live": st["metrics"], "recorded_benchmark": {p: compare.get(p, {}).get(st["period"]) for p in ("current", "sensor", "lumos")}}
+    body = json.dumps({"model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), "max_tokens": 160, "messages": [
+        {"role": "system", "content": "You narrate a live traffic simulation of 3 real junctions on Phaya Thai Road, Bangkok (Phetchaburi, Si Ayutthaya, Yothi). "
+         "Plans: current = fixed timer today; sensor = lights that react to queues; lumos = our computer-tested plan. Grades A (smooth) to F (jammed) come from the average wait per car. "
+         "Answer in at most 2 short sentences, plain words, no jargon, always use the numbers."},
+        {"role": "user", "content": json.dumps(ctx) + "\n\n" + (question or "What is happening now, and which plan works best?")[:300]}]}).encode()
+    req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=body,
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r: return json.load(r)["choices"][0]["message"]["content"].strip()
+    except Exception as e:
+        print("OpenAI failed:", e); return None
+
+class H(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=WEB, **k)
+    def log_message(self, *a): pass
+    def send_json(self, obj, code=200):
+        b = json.dumps(obj).encode()
+        self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        if u.path.startswith("/api/") and sim is None:
+            return self.send_json({"mode": "starting", "error": START_ERROR})
+        if u.path == "/api/state": return self.send_json(sim.state())
+        if u.path == "/api/explain": return self.send_json({"text": explain(q.get("q"))})
+        if u.path == "/api/cmd":
+            do = q.get("do")
+            if do == "start": sim.running = True
+            elif do == "pause": sim.running = False
+            if "speed" in q: sim.speed = max(1, min(4, int(float(q["speed"]))))
+            if "plan" in q and q["plan"] in ("current", "sensor", "lumos"):
+                with sim.lock: sim.plan = q["plan"]; sim.eng.set_plan(q["plan"]); sim.eng.reset_stats()
+            if "period" in q and q["period"] in ("am", "day", "pm") and q["period"] != sim.period:
+                sim.period = q["period"]; sim.reset()
+            if do == "restart": sim.reset()
+            return self.send_json({"ok": True})
+        return super().do_GET()
+
+if __name__ == "__main__":
+    threading.Thread(target=boot, daemon=True).start()
+    print(f"\n  Lumos running:  http://localhost:{PORT}\n  AI analyst: {'ON' if os.environ.get('OPENAI_API_KEY') else 'off'}\n")
+    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

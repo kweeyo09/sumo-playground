@@ -1,0 +1,146 @@
+"""Lumos: real Phaya Thai street (from OpenStreetMap) simulated in SUMO.
+
+Three light plans on the same 3 real junctions:
+  current : the fixed 120 s timer every junction has today (one plan, all day, no coordination)
+  sensor  : the same phases, but sensors stretch or cut each green (SUMO 'actuated')
+  lumos   : our plan: computer-tested cycle, green split and green-wave timing (optimise.py)
+
+Benchmark: every junction gets a grade A-F from the average wait per car,
+using the standard bands traffic engineers use for signalised junctions
+(A <=10 s, B <=20, C <=35, D <=55, E <=80, F >80).
+"""
+import os, random, shutil, statistics as st
+import xml.etree.ElementTree as ET
+import traci
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NET = os.path.join(HERE, "street.net.xml")
+STEP = 0.5
+JUNCTIONS = [  # south -> north along Phaya Thai Road
+    ("cluster_1700516924_1714885728_4087023894_4513866826", "Phetchaburi"),
+    ("cluster_3144129322_3144129323_360167257_66269499", "Si Ayutthaya"),
+    ("joinedS_1656007333_272661890", "Yothi"),
+]
+GRADES = [(10, "A"), (20, "B"), (35, "C"), (55, "D"), (80, "E"), (1e9, "F")]
+def grade(delay_s): return next(g for lim, g in GRADES if delay_s <= lim)
+
+def sumo_binary(gui=False):
+    name = "sumo-gui" if gui else "sumo"
+    try:
+        import sumo as _s
+        for c in (os.path.join(_s.SUMO_HOME, "bin", name + ".exe"), os.path.join(_s.SUMO_HOME, "bin", name)):
+            if os.path.exists(c): return c
+    except ImportError:
+        pass
+    found = shutil.which(name)
+    if found: return found
+    raise SystemExit("Can't find SUMO. Run: python -m pip install eclipse-sumo traci")
+
+class Engine:
+    _net = None
+    def __init__(self, plan="current", period="am", seed=1, label="live", plans_file=None):
+        self.plan, self.period, self.label = plan, period, label
+        add = [os.path.join(HERE, "types.add.xml"), plans_file or os.path.join(HERE, "plans.add.xml")]
+        routes = [os.path.join(HERE, f"veh_{period}.rou.xml"), os.path.join(HERE, f"bus_{period}.rou.xml"), os.path.join(HERE, "ped.rou.xml")]
+        cmd = [sumo_binary(), "-n", NET, "-a", ",".join(add), "-r", ",".join(routes),
+               "--step-length", str(STEP), "--lateral-resolution", "0.8", "--seed", str(seed),
+               "--no-step-log", "true", "--no-warnings", "true", "--time-to-teleport", "180",
+               "--ignore-route-errors", "true", "--pedestrian.model", "striping"]
+        traci.start(cmd, label=label); self.c = traci.getConnection(label)
+        # approach zone of each junction = its incoming roads plus the roads feeding them, up to ~250 m back,
+        # so long queues that spill back still count towards that junction's grade
+        import sumolib
+        net = Engine._net or sumolib.net.readNet(NET, withInternal=True); Engine._net = net
+        # the inside of each junction = the internal lanes its signals control (works for joined junctions too)
+        self.inside = {tl: sorted({self.c.lane.getEdgeID(l[0][2]) for l in self.c.trafficlight.getControlledLinks(tl)
+                                   if l and l[0][2] and not l[0][0].startswith(":")}) for tl, _ in JUNCTIONS}
+        self.incoming = {}
+        for tl, _ in JUNCTIONS:
+            first = {self.c.lane.getEdgeID(l[0][0]) for l in self.c.trafficlight.getControlledLinks(tl) if l and not l[0][0].startswith(":")}
+            zone, frontier = set(first), [(e, net.getEdge(e).getLength()) for e in first]
+            while frontier:
+                e, dist = frontier.pop()
+                if dist >= 250 or net.getEdge(e).getFromNode().getType() == "traffic_light": continue   # stop at the junction behind
+                for p in net.getEdge(e).getIncoming():
+                    if p.getID() in zone or p.getFunction() != "" or not p.allows("passenger"): continue
+                    zone.add(p.getID()); frontier.append((p.getID(), dist + p.getLength()))
+            self.incoming[tl] = sorted(zone)
+        self.set_plan(plan); self.reset_stats()
+
+    def set_plan(self, plan):
+        self.plan = plan
+        for tl, _ in JUNCTIONS: self.c.trafficlight.setProgram(tl, {"current": "0", "sensor": "sensor", "lumos": "lumos"}[plan])
+
+    def reset_stats(self):
+        self.t0 = self.c.simulation.getTime()
+        self.dep, self.stops, self.bus, self.bus_now = {}, [], [], {}
+        self.halt_prev, self.nstop = {}, {}
+        self.ped_wait = {}
+        self.jq = {tl: {"stopped_s": 0.0, "seen": set(), "max_queue": 0} for tl, _ in JUNCTIONS}
+        self.speed_sum = 0.0; self.speed_n = 0; self.bus_sum = 0.0; self.bus_n = 0
+
+    def step(self):
+        c = self.c; c.simulationStep(); t = c.simulation.getTime()
+        for v in c.simulation.getDepartedIDList(): self.dep[v] = t
+        ids = c.vehicle.getIDList()
+        for v in ids:
+            h = c.vehicle.getSpeed(v) < 0.5
+            if h and not self.halt_prev.get(v): self.nstop[v] = self.nstop.get(v, 0) + 1
+            self.halt_prev[v] = h
+        for v in c.simulation.getArrivedIDList():
+            d0 = self.dep.pop(v, None); self.halt_prev.pop(v, None)
+            if d0 is None or d0 < self.t0: self.nstop.pop(v, None); continue
+            # time lost ~ waiting time + slow driving; use SUMO's own per-vehicle time loss when available
+            self.stops.append(self.nstop.pop(v, 0))
+        for v in c.simulation.getArrivedIDList():
+            if v in self.bus_now: self.bus.append(self.bus_now.pop(v))
+        if int(t * 2) % 4 == 0:     # buses: remember time lost so far (every 2 s), keep it when they leave
+            for v in ids:
+                if v.startswith("bus"): self.bus_now[v] = c.vehicle.getTimeLoss(v)
+        # per-junction stopped delay (every step) -> average wait per car -> grade
+        for tl, _ in JUNCTIONS:
+            J = self.jq[tl]; halted = 0
+            for e in self.incoming[tl]: halted += c.edge.getLastStepHaltingNumber(e)
+            for e in self.inside[tl]: J["seen"].update(c.edge.getLastStepVehicleIDs(e))   # cars that went through
+            J["stopped_s"] += halted * STEP; J["max_queue"] = max(J["max_queue"], halted)
+        if int(t * 2) % 2 == 0:
+            if ids: self.speed_sum += sum(c.vehicle.getSpeed(v) for v in ids) / len(ids); self.speed_n += 1
+            for v in ids:
+                if v.startswith("bus"): self.bus_sum += c.vehicle.getSpeed(v); self.bus_n += 1
+            for p in c.person.getIDList():
+                w = c.person.getWaitingTime(p)
+                if w > 0: self.ped_wait[p] = max(self.ped_wait.get(p, 0), w)
+        return t
+
+    def metrics(self):
+        out = {"junctions": []}
+        for tl, name in JUNCTIONS:
+            J = self.jq[tl]
+            n = len(J["seen"]); wait = 1.3 * J["stopped_s"] / max(1, n)   # stopped delay x 1.3 ~ total control delay
+            out["junctions"].append({"name": name, "wait_s": round(wait, 1), "grade": grade(wait),
+                                     "cars": n, "max_queue_cars": J["max_queue"]})
+        allw = [j["wait_s"] for j in out["junctions"]]
+        out["corridor_wait_s"] = round(st.mean(allw), 1); out["corridor_grade"] = grade(out["corridor_wait_s"])
+        out["stops_per_trip"] = round(st.mean(self.stops), 2) if self.stops else 0
+        out["ped_wait_s"] = round(st.mean(self.ped_wait.values()), 1) if self.ped_wait else 0
+        out["avg_speed_kmh"] = round(3.6 * self.speed_sum / max(1, self.speed_n), 1)
+        out["minutes"] = round((self.c.simulation.getTime() - self.t0) / 60, 1)
+        out["bus_speed_kmh"] = round(3.6 * self.bus_sum / max(1, self.bus_n), 1)
+        return out
+
+    def snapshot(self, every=1):
+        c = self.c; vs = []
+        for v in c.vehicle.getIDList():
+            x, y = c.vehicle.getPosition(v); tp = c.vehicle.getTypeID(v)
+            k = "b" if tp == "bus" else ("y" if tp == "you" else tp[0])
+            vs.append([round(x, 1), round(y, 1), round(c.vehicle.getAngle(v)), k, 1 if c.vehicle.getSpeed(v) < 0.5 else 0, v])
+        ps = []
+        for p in c.person.getIDList():
+            x, y = c.person.getPosition(p); ps.append([round(x, 1), round(y, 1), 1 if c.person.getWaitingTime(p) > 0 else 0, p])
+        lights = {}
+        for tl, name in JUNCTIONS:
+            s = c.trafficlight.getRedYellowGreenState(tl)
+            lights[name] = s
+        return {"t": round(c.simulation.getTime(), 1), "v": vs, "p": ps, "l": lights}
+
+    def close(self): self.c.close()

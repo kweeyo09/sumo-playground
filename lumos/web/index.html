@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumos · Smarter traffic lights for Phaya Thai Road, Bangkok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1214;--surface:#151b1e;--surface2:#1b2326;--line:#2b3538;--muted:#9fabad;--text:#eef3f0;
+  --lime:#c4f465;--limeDim:#2a3a18;--amber:#ffbd4a;--red:#ff6059;--blue:#6ac7ff;--pink:#ff7aa8;
+  --gA:#c4f465;--gB:#8fe388;--gC:#e9e36a;--gD:#ffbd4a;--gE:#ff8a4c;--gF:#ff5a5a;
+  --mono:"DM Mono",ui-monospace,Consolas,monospace;--sans:Manrope,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.shell{max-width:1500px;margin:auto;padding:0 22px 26px}
+/* masthead */
+.mast{display:flex;align-items:center;gap:18px;height:74px;border-bottom:1px solid var(--line)}
+.mark{width:30px;height:30px;border:1px solid var(--lime);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:5px}
+.mark i{width:4px;background:var(--lime);display:block}.mark i:nth-child(1){height:8px}.mark i:nth-child(2){height:16px}.mark i:nth-child(3){height:11px}
+.brand b{display:block;font:800 18px var(--sans);letter-spacing:.18em}.brand small{color:var(--muted);font:11px var(--mono);letter-spacing:.08em}
+.mast h1{margin:0 0 0 12px;font-size:20px;font-weight:700;letter-spacing:-.02em}.mast h1 span{color:var(--muted);font-weight:500}
+.status{margin-left:auto;display:flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--muted);letter-spacing:.06em}
+.status i{width:9px;height:9px;border-radius:50%;background:#6c7779}.status.live{color:var(--lime)}.status.live i{background:var(--lime);box-shadow:0 0 12px #c4f46599}
+.clock{border-left:1px solid var(--line);padding-left:16px;font:600 16px var(--mono)}
+/* controls */
+.strip{display:flex;align-items:center;flex-wrap:wrap;gap:22px;padding:14px 0;border-bottom:1px solid var(--line)}
+.group{display:flex;align-items:center;gap:8px}.group>span{font:11px var(--mono);color:var(--muted);letter-spacing:.1em;margin-right:4px}
+.seg{display:flex;border:1px solid var(--line)}.seg button{background:transparent;border:0;border-right:1px solid var(--line);padding:10px 16px;font:600 14px var(--sans);color:var(--muted);min-height:44px}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--limeDim);color:var(--lime)}
+.btn{background:var(--surface2);border:1px solid var(--line);padding:10px 18px;font:600 14px var(--sans);min-height:44px}
+.btn.primary{background:var(--lime);color:#121a0c;border-color:var(--lime)}
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);gap:16px;padding-top:16px}
+.panel{background:var(--surface);border:1px solid var(--line)}
+.ph{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 10px}
+.ph h2{margin:0;font-size:18px;letter-spacing:-.02em}.ph small{color:var(--muted);font:12px var(--mono)}
+.map{position:relative;height:600px;border-top:1px solid var(--line);background:#101618;overflow:hidden}
+.map canvas{width:100%;height:100%;display:block}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;gap:14px;background:#0e1214e0;border:1px solid var(--line);padding:7px 10px;font-size:12px;color:#c9d3d1}
+.legend span{display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+.maphint{position:absolute;right:12px;bottom:12px;background:#0e1214e0;border:1px solid var(--line);padding:7px 10px;font:12px var(--mono);color:var(--muted)}
+/* benchmark */
+.bench{padding:0 16px 14px}
+.btable{width:100%;border-collapse:collapse}
+.btable th{font:11px var(--mono);color:var(--muted);letter-spacing:.08em;text-align:center;padding:6px 4px;font-weight:400}
+.btable th:first-child,.btable td:first-child{text-align:left}
+.btable td{padding:7px 4px;text-align:center;border-top:1px solid var(--line);font-size:14px}
+.btable tr.total td{border-top:2px solid var(--line);font-weight:800}
+.btable th.on{color:var(--lime)}
+.chip{display:inline-flex;align-items:baseline;gap:6px;justify-content:center;min-width:74px}
+.chip b{display:inline-grid;place-items:center;width:30px;height:30px;color:#0e1214;font:800 17px var(--sans)}
+.chip small{font:12px var(--mono);color:var(--muted)}
+.scale{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:14px 16px 4px}
+.scale div{padding:6px 0 4px;text-align:center;color:#0e1214;font:800 14px var(--sans)}.scale div small{display:block;font:10px var(--mono);opacity:.75}
+.scalecap{display:flex;justify-content:space-between;margin:0 16px 14px;font:11px var(--mono);color:var(--muted)}
+.headline{margin:0 16px 16px;padding:14px;background:var(--limeDim);border:1px solid #4c6a2a}
+.headline b{display:block;font:800 30px var(--sans);color:var(--lime);letter-spacing:-.03em}.headline span{color:#d8e6c8;font-size:14px}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--surface);margin-top:16px}
+.kpi{padding:16px 18px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
+.kpi>span{display:block;font:11px var(--mono);color:var(--muted);letter-spacing:.08em}
+.kpi strong{display:block;margin-top:8px;font:500 32px var(--mono);letter-spacing:-.05em}.kpi strong small{font:13px var(--mono);color:var(--muted)}
+.kpi i{display:block;margin-top:4px;font-style:normal;font-size:13px;color:var(--muted)}.kpi i b{color:var(--lime);font-weight:700}
+/* analyst */
+.ask{display:flex;gap:10px;align-items:center;margin-top:16px;padding:12px 14px;border:1px solid #434c38;background:#171c15}
+.ask .am{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border:1px solid #526c37;color:var(--lime);font:11px var(--mono)}
+.ask p{margin:0;flex:1;font-size:15px;color:#dfe8d8}.ask form{display:flex;gap:6px}
+.ask input{width:260px;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px;font:14px var(--sans)}
+.foot{display:flex;justify-content:space-between;padding-top:14px;font:11px var(--mono);color:var(--muted)}
+.foot a{color:var(--lime);text-decoration:none}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.map{height:480px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}.ask{flex-wrap:wrap}.ask input{width:100%}}
+@media(max-width:640px){.mast h1 span{display:none}.map{height:380px}.strip{gap:12px}.seg button{padding:10px 11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="mast">
+    <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="brand"><b>LUMOS</b><small>SMARTER TRAFFIC LIGHTS</small></div>
+    <h1>Phaya Thai Road <span>· Bangkok</span></h1>
+    <div class="status" id="status"><i></i><b id="statusText">LOADING</b></div>
+    <div class="clock" id="clock">07:00</div>
+  </header>
+
+  <div class="strip">
+    <div class="group"><button class="btn primary" id="play">▶ Start</button><button class="btn" id="spd">1×</button></div>
+    <div class="group"><span>LIGHTS</span><div class="seg" id="plans"></div></div>
+    <div class="group"><span>TIME</span><div class="seg" id="periods"></div></div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="ph"><h2>Live traffic</h2><small id="planNow">CURRENT LIGHTS</small></div>
+      <div class="map"><canvas id="cv" aria-label="Map of Phaya Thai Road with live traffic"></canvas>
+        <div class="legend"><span><i class="dot" style="background:#ffbd4a"></i>Motorbike</span><span><i class="dot" style="background:#e4ece8"></i>Car</span><span><i class="dot" style="background:#6ac7ff"></i>Bus</span><span><i class="dot" style="background:#8fe388;border-radius:50%"></i>Walking</span><span><i class="dot" style="background:#ff5a5a"></i>Stopped</span></div>
+        <div class="maphint">Scroll to zoom · drag to move</div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="ph"><h2>Benchmark</h2><small id="benchWhen">7–9 AM</small></div>
+      <div class="bench"><table class="btable" id="btable"></table></div>
+      <div class="scale" id="scale"></div>
+      <div class="scalecap"><span>Smooth</span><span>Average wait per car</span><span>Jammed</span></div>
+      <div class="headline" id="headline"></div>
+    </aside>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="ask"><div class="am">AI</div><p id="aiText">Press Start to watch the traffic.</p>
+    <form id="askf"><input id="askq" placeholder="Ask about the traffic…" aria-label="Ask about the traffic"><button class="btn">Ask</button></form></div>
+
+  <div class="foot"><span>Real street from OpenStreetMap · traffic from Bangkok City Hall counts, 2026 · simulated with SUMO</span><a href="https://github.com/kweeyo09/sumo-playground">Code</a></div>
+</div>
+
+<script src="data/street.js"></script>
+<script src="data/compare.js"></script>
+<script>
+const PLANS = [["current","Current"],["sensor","Sensor"],["lumos","Lumos"]];
+const PERIODS = [["am","7–9 AM"],["day","Daytime"],["pm","5–7 PM"]];
+const GCOL = {A:"var(--gA)",B:"var(--gB)",C:"var(--gC)",D:"var(--gD)",E:"var(--gE)",F:"var(--gF)"};
+const GHEX = {A:"#c4f465",B:"#8fe388",C:"#e9e36a",D:"#ffbd4a",E:"#ff8a4c",F:"#ff5a5a"};
+const BANDS = [["A","≤10s"],["B","≤20s"],["C","≤35s"],["D","≤55s"],["E","≤80s"],["F",">80s"]];
+const grade = w => w <= 10 ? "A" : w <= 20 ? "B" : w <= 35 ? "C" : w <= 55 ? "D" : w <= 80 ? "E" : "F";
+const BKK_SPEED = 20.9;   // TomTom Traffic Index 2025, Bangkok rush hour
+const $ = id => document.getElementById(id);
+let live = false, running = false, plan = "current", period = "am", speed = 1;
+let snap = null, prev = null, snapAt = 0, gap = 500, prevV = new Map(), prevP = new Map(), metrics = null, rIdx = 0, rAcc = 0;
+
+// ---------- controls ----------
+function seg(el, items, cur, fn) {
+  el.innerHTML = items.map(([id, t]) => `<button class="${id === cur ? "on" : ""}" data-id="${id}">${t}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => fn(b.dataset.id));
+}
+function drawControls() {
+  seg($("plans"), PLANS, plan, setPlan); seg($("periods"), PERIODS, period, setPeriod);
+  $("planNow").textContent = PLANS.find(p => p[0] === plan)[1].toUpperCase() + " LIGHTS";
+  $("benchWhen").textContent = PERIODS.find(p => p[0] === period)[1].toUpperCase();
+}
+const api = u => fetch(u).then(r => r.json()).catch(() => null);
+function setPlan(p) { plan = p; drawControls(); renderBench(); renderKpis(); if (live) api(`/api/cmd?plan=${p}`); else loadReplay(); }
+function setPeriod(p) { period = p; drawControls(); renderBench(); renderKpis(); if (live) api(`/api/cmd?period=${p}`); }
+$("play").onclick = () => { running = !running; $("play").textContent = running ? "❚❚ Pause" : "▶ Start"; if (live) api(`/api/cmd?do=${running ? "start" : "pause"}`); if (running) setTimeout(analyse, 5000); };
+$("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $("spd").textContent = speed + "×"; if (live) api(`/api/cmd?speed=${speed}`); };
+document.addEventListener("keydown", e => { if (e.target.closest("input,button")) return; if (e.key === " ") { e.preventDefault(); $("play").click(); } });
+
+// ---------- benchmark (recorded runs: every plan, same traffic) ----------
+function cmp(p) { return (window.COMPARE || {})[p]?.[period]; }
+function chip(w) { const g = grade(w); return `<span class="chip"><b style="background:${GCOL[g]}">${g}</b><small>${Math.round(w)}s</small></span>`; }
+function renderBench() {
+  const C = PLANS.map(([p]) => cmp(p));
+  if (!C[0]) { $("btable").innerHTML = "<tr><td>Benchmark loading…</td></tr>"; return; }
+  let h = "<tr><th>Junction</th>" + PLANS.map(([p, t]) => `<th class="${p === plan ? "on" : ""}">${t.toUpperCase()}</th>`).join("") + "</tr>";
+  C[0].junctions.forEach((j, i) => { h += `<tr><td>${j.name}</td>` + C.map(c => `<td>${chip(c.junctions[i].wait_s)}</td>`).join("") + "</tr>"; });
+  h += `<tr class="total"><td>Whole road</td>` + C.map(c => `<td>${chip(c.corridor_wait_s)}</td>`).join("") + "</tr>";
+  $("btable").innerHTML = h;
+  $("scale").innerHTML = BANDS.map(([g, s]) => `<div style="background:${GCOL[g]}">${g}<small>${s}</small></div>`).join("");
+  const cur = C[0].corridor_wait_s, lum = C[2].corridor_wait_s, cut = Math.round(100 * (cur - lum) / cur);
+  $("headline").innerHTML = cut > 0 ? `<b>${cut}% less waiting</b><span>with Lumos lights vs. today: ${Math.round(cur)}s → ${Math.round(lum)}s per car</span>`
+                                    : `<b>${Math.round(lum)}s</b><span>average wait per car with Lumos</span>`;
+}
+function renderKpis() {
+  const m = (live && metrics && metrics.minutes > .5) ? metrics : cmp(plan); if (!m) return;
+  const sp = m.avg_speed_kmh, d = Math.round(100 * (sp - BKK_SPEED) / BKK_SPEED);
+  $("kpis").innerHTML = [
+    ["WAIT PER CAR", `${Math.round(m.corridor_wait_s)}<small>s</small>`, `Grade <b>${grade(m.corridor_wait_s)}</b>`],
+    ["TRAFFIC SPEED", `${sp}<small>km/h</small>`, `Real Bangkok rush: 20.9 · <b>${d >= 0 ? "+" : ""}${d}%</b>`],
+    ["BUS SPEED", `${m.bus_speed_kmh}<small>km/h</small>`, "Buses on Phaya Thai"],
+    ["WAIT TO CROSS", `${Math.round(m.ped_wait_s)}<small>s</small>`, "People at crossings"],
+  ].map(([k, v, s]) => `<div class="kpi"><span>${k}</span><strong>${v}</strong><i>${s}</i></div>`).join("");
+}
+
+// ---------- AI analyst ----------
+async function analyse(q) {
+  if (!live) { const c = cmp(plan); if (c) $("aiText").textContent = `${PLANS.find(p => p[0] === plan)[1]} lights: cars wait ${Math.round(c.corridor_wait_s)}s on average (grade ${grade(c.corridor_wait_s)}).`; return; }
+  $("aiText").textContent = "Thinking…";
+  const r = await api("/api/explain" + (q ? "?q=" + encodeURIComponent(q) : ""));
+  if (r?.text) $("aiText").textContent = r.text; else { live = true; analyseLocal(); }
+}
+function analyseLocal() { const m = metrics; if (!m) return; const worst = [...m.junctions].sort((a, b) => b.wait_s - a.wait_s)[0];
+  $("aiText").textContent = `Cars wait ${Math.round(m.corridor_wait_s)}s on average. ${worst.name} is the slowest junction (grade ${worst.grade}).`; }
+$("askf").onsubmit = e => { e.preventDefault(); const q = $("askq").value.trim(); if (q) analyse(q); };
+setInterval(() => { if (running) analyse(); }, 30000);
+
+// ---------- data ----------
+function loadReplay() {
+  if (window.REPLAY?.[plan]) { rIdx = 0; return; }
+  const s = document.createElement("script"); s.src = `data/replay_${plan}.js`; s.onload = () => rIdx = 0; document.body.appendChild(s);
+}
+function setStatus(t, on) { $("statusText").textContent = t; $("status").classList.toggle("live", on); }
+async function boot() {
+  drawControls(); renderBench(); renderKpis(); fit();
+  let st = location.protocol.startsWith("http") ? await api("/api/state") : null;
+  for (let i = 0; i < 60 && st && st.mode === "starting" && !st.error; i++) { setStatus("STARTING SIMULATION", false); await new Promise(r => setTimeout(r, 1000)); st = await api("/api/state"); }
+  if (st && st.mode === "live") {
+    live = true; plan = st.plan; period = st.period; running = st.running; speed = st.speed; drawControls(); renderBench();
+    $("play").textContent = running ? "❚❚ Pause" : "▶ Start"; $("spd").textContent = speed + "×"; setStatus("LIVE SIMULATION", true);
+    setInterval(async () => { const s = await api("/api/state"); if (!s || !s.snap) return;
+      if (!snap || s.snap.t !== snap.t) { prev = snap; snap = s.snap; snapAt = performance.now(); gap = 500;
+        prevV = new Map((prev?.v || []).map(v => [v[5], v])); prevP = new Map((prev?.p || []).map(p => [p[3], p])); }
+      metrics = s.metrics; }, 120);
+    setInterval(renderKpis, 1000);
+  } else { setStatus("RECORDED RUN", false); loadReplay(); }
+}
+
+// ---------- map ----------
+const cv = $("cv"), cx = cv.getContext("2d"); let W = 0, H = 0;
+const view = { x: 0, y: 0, s: 1 };
+function resize() { const r = cv.getBoundingClientRect(); W = cv.width = r.width * devicePixelRatio; H = cv.height = r.height * devicePixelRatio; }
+function fit() { resize(); const J = STREET.junctions; const xs = J.map(j => j[1]), ys = J.map(j => j[2]);
+  view.x = (Math.min(...xs) + Math.max(...xs)) / 2; view.y = (Math.min(...ys) + Math.max(...ys)) / 2;
+  view.s = Math.min(W / (Math.max(...xs) - Math.min(...xs) + 420), H / (Math.max(...ys) - Math.min(...ys) + 300)); }
+addEventListener("resize", fit);
+const S = (x, y) => [W / 2 + (x - view.x) * view.s, H / 2 - (y - view.y) * view.s];
+cv.addEventListener("wheel", e => { e.preventDefault(); const k = e.deltaY < 0 ? 1.15 : 1 / 1.15; view.s = Math.max(.15, Math.min(12, view.s * k)); }, { passive: false });
+let drag = null; cv.addEventListener("mousedown", e => drag = [e.clientX, e.clientY]); addEventListener("mouseup", () => drag = null);
+addEventListener("mousemove", e => { if (!drag) return; view.x -= (e.clientX - drag[0]) * devicePixelRatio / view.s; view.y += (e.clientY - drag[1]) * devicePixelRatio / view.s; drag = [e.clientX, e.clientY]; });
+cv.addEventListener("dblclick", fit);
+const VC = { m:"#ffbd4a", c:"#e4ece8", t:"#ff7aa8", b:"#6ac7ff", y:"#ff4fd8" };
+const VS = { m:[2.2,.9], c:[4.6,1.9], t:[4.7,1.9], b:[11.5,2.6], y:[2.2,.9] };
+function line(pts) { cx.beginPath(); pts.forEach(([x, y], i) => { const [a, b] = S(x, y); i ? cx.lineTo(a, b) : cx.moveTo(a, b); }); }
+function draw() {
+  cx.fillStyle = "#101618"; cx.fillRect(0, 0, W, H);
+  // junction areas
+  cx.fillStyle = "#3a4448"; for (const n of STREET.nodes) { line(n); cx.closePath(); cx.fill(); }
+  // roads, sidewalks, crossings
+  for (const [k, w, pts] of STREET.lanes) {
+    if (k === "inner") continue;
+    line(pts); cx.lineWidth = Math.max(k === "road" ? 2.6 * devicePixelRatio : 1, w * view.s); cx.lineCap = "round"; cx.lineJoin = "round";
+    if (k === "cross") { cx.strokeStyle = "#dfe7e3"; cx.setLineDash([.6 * view.s, .6 * view.s]); }
+    else cx.strokeStyle = k === "walk" ? "#323c3f" : "#3a4448";
+    cx.stroke(); cx.setLineDash([]);
+  }
+  // street names
+  cx.font = `600 ${Math.max(11, 12 * devicePixelRatio)}px Manrope, sans-serif`; cx.fillStyle = "#7f8d8c"; cx.textAlign = "center";
+  for (const [n, x, y] of STREET.labels) { const [a, b] = S(x, y); cx.fillText(n.toUpperCase(), a, b - 14 * devicePixelRatio); }
+  const R = live ? null : window.REPLAY?.[plan];
+  const al = live ? Math.min(1, (performance.now() - snapAt) / gap) : (running ? Math.min(1, rAcc / .5) : 1);
+  if (snap) {
+    for (const v of snap.v) {
+      let [x, y, ang, k, stopped, id] = v; const p = prevV.get(id);
+      if (p) { x = p[0] + (x - p[0]) * al; y = p[1] + (y - p[1]) * al; let d = ang - p[2]; if (d > 180) d -= 360; if (d < -180) d += 360; ang = p[2] + d * al; }
+      const [L0, W0] = VS[k] || VS.c, L = Math.max(L0 * view.s, k === "b" ? 9 : 4), Wd = Math.max(W0 * view.s, k === "m" ? 2 : 3), rad = ang * Math.PI / 180;
+      const [a, b] = S(x - Math.sin(rad) * L0 / 2, y - Math.cos(rad) * L0 / 2);
+      cx.save(); cx.translate(a, b); cx.rotate(rad - Math.PI / 2); cx.fillStyle = stopped ? "#ff5a5a" : (VC[k] || VC.c);
+      cx.fillRect(-L / 2, -Wd / 2, L, Wd); cx.restore();
+    }
+    for (const pp of snap.p) { let [x, y, w, id] = pp; const q = prevP.get(id); if (q) { x = q[0] + (x - q[0]) * al; y = q[1] + (y - q[1]) * al; }
+      const [a, b] = S(x, y); cx.beginPath(); cx.arc(a, b, Math.max(2, .45 * view.s), 0, 7); cx.fillStyle = w ? "#ffbd4a" : "#8fe388"; cx.fill(); }
+  }
+  // junction grade badges (live grade when running live, otherwise the recorded benchmark)
+  const src = (live && metrics && metrics.minutes > .5) ? metrics : cmp(plan);
+  STREET.junctions.forEach(([name, x, y], i) => {
+    const j = src?.junctions?.[i]; const [a, b] = S(x, y); const g = j ? grade(j.wait_s) : "–"; const r = 19 * devicePixelRatio;
+    cx.beginPath(); cx.arc(a, b, r * 1.9, 0, 7); cx.strokeStyle = (GHEX[g] || "#777") + "88"; cx.lineWidth = 2 * devicePixelRatio; cx.stroke();
+    const bx = a + r * 2.2, by = b - r * 2.6;
+    cx.fillStyle = GHEX[g] || "#777"; cx.fillRect(bx, by, r * 1.6, r * 1.6);
+    cx.fillStyle = "#0e1214"; cx.font = `800 ${r * 1.1}px Manrope, sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g, bx + r * .8, by + r * .84);
+    cx.textAlign = "left"; cx.fillStyle = "#eef3f0"; cx.font = `700 ${13 * devicePixelRatio}px Manrope, sans-serif`; cx.fillText(name, bx + r * 1.9, by + r * .55);
+    cx.fillStyle = "#9fabad"; cx.font = `${11 * devicePixelRatio}px 'DM Mono', monospace`; cx.fillText(j ? `${Math.round(j.wait_s)}s wait` : "", bx + r * 1.9, by + r * 1.25);
+    cx.textBaseline = "alphabetic";
+  });
+  if (snap) { const t = 7 * 3600 + (snap.t % 7200); $("clock").textContent = `${String(Math.floor(t / 3600) % 24).padStart(2, "0")}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}`; }
+}
+let last = performance.now();
+function frame(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (!live) { const R = window.REPLAY?.[plan];
+    if (R) { if (running) { rAcc += dt * speed; while (rAcc >= .5) { rAcc -= .5; rIdx = (rIdx + 1) % R.length; } }
+      if (snap !== R[rIdx]) { prev = rIdx ? R[rIdx - 1] : null; snap = R[rIdx]; prevV = new Map((prev?.v || []).map(v => [v[5], v])); prevP = new Map((prev?.p || []).map(p => [p[3], p])); } } }
+  draw(); requestAnimationFrame(frame);
+}
+boot(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

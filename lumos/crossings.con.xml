@@ -1,0 +1,14 @@
+<connections>
+  <crossing node="cluster_1700516924_1714885728_4087023894_4513866826" edges="157800015#0" priority="true" width="4"/>
+  <crossing node="cluster_1700516924_1714885728_4087023894_4513866826" edges="309100306#0" priority="true" width="4"/>
+  <crossing node="cluster_1700516924_1714885728_4087023894_4513866826" edges="481010899#0" priority="true" width="4"/>
+  <crossing node="cluster_1700516924_1714885728_4087023894_4513866826" edges="806664812#0 481527561#0" priority="true" width="4"/>
+  <crossing node="cluster_1700516924_1714885728_4087023894_4513866826" edges="157801902#0" priority="true" width="4"/>
+  <crossing node="cluster_1700516924_1714885728_4087023894_4513866826" edges="481010902#0" priority="true" width="4"/>
+  <crossing node="cluster_1700516924_1714885728_4087023894_4513866826" edges="185059751#0" priority="true" width="4"/>
+  <crossing node="cluster_3144129322_3144129323_360167257_66269499" edges="1010499609#0 309100304#0" priority="true" width="4"/>
+  <crossing node="cluster_3144129322_3144129323_360167257_66269499" edges="1024938031#0 309100311#0" priority="true" width="4"/>
+  <crossing node="cluster_3144129322_3144129323_360167257_66269499" edges="479211730#0" priority="true" width="4"/>
+  <crossing node="cluster_3144129322_3144129323_360167257_66269499" edges="309100303 479211733" priority="true" width="4"/>
+  <crossing node="cluster_3144129322_3144129323_360167257_66269499" edges="309100310#0" priority="true" width="4"/>
+</connections>

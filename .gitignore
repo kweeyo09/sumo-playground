@@ -3,3 +3,7 @@
 *.key
 __pycache__/
 *.pyc
+lumos/cand.*
+lumos/*.trips.xml
+lumos/*.log
+lumos/street_base.net.xml
