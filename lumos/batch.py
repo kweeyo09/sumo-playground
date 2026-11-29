@@ -18,9 +18,11 @@ def avg(ms):
                          "max_queue_cars": round(st.mean(m["junctions"][i]["max_queue_cars"] for m in ms))} for i in range(len(ms[0]["junctions"]))]
     return out
 if __name__ == "__main__":
-    jobs = [(p, q, s) for p in PLANS for q in PERIODS for s in (1, 2)]
+    only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else PLANS
+    jobs = [(p, q, s) for p in only for q in PERIODS for s in (1, 2)]
     with mp.Pool(int(os.environ.get("JOBS", 2))) as pool: res = pool.map(one, jobs)
-    out = {p: {q: avg([r[3] for r in res if r[0] == p and r[1] == q]) for q in PERIODS} for p in PLANS}
+    out = json.load(open("web/data/compare.json")) if os.path.exists("web/data/compare.json") and only != PLANS else {}
+    out.update({p: {q: avg([r[3] for r in res if r[0] == p and r[1] == q]) for q in PERIODS} for p in only})
     os.makedirs("web/data", exist_ok=True)
     json.dump(out, open("web/data/compare.json", "w"), indent=1)
     open("web/data/compare.js", "w").write("window.COMPARE=" + json.dumps(out) + ";")

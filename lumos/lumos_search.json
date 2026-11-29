@@ -1,464 +1,316 @@
 {
- "tried": 10,
+ "tried": 8,
  "best": {
-  "main_scale": 1.2,
-  "side_scale": 0.85,
-  "offsets": [
-   0,
-   71.08433734939759,
-   129.87951807228916
-  ],
-  "wave": "30km/h"
+  "type": "actuated",
+  "gap": 1.5,
+  "main_max": 1.8,
+  "side_max": 1.2,
+  "min": 8,
+  "wave": "sensor-tuned"
  },
  "all": [
   {
    "plan": {
-    "main_scale": 1.2,
-    "side_scale": 0.85,
-    "offsets": [
-     0,
-     71.08433734939759,
-     129.87951807228916
-    ],
-    "wave": "30km/h"
+    "type": "actuated",
+    "gap": 1.5,
+    "main_max": 1.8,
+    "side_max": 1.2,
+    "min": 8,
+    "wave": "sensor-tuned"
    },
-   "score": 58.0,
+   "score": 58.3,
    "metrics": {
+    "corridor_wait_s": 43.2,
+    "ped_wait_s": 50.45,
     "junctions": [
      {
       "name": "Phetchaburi",
-      "wait_s": 103.8,
+      "wait_s": 108.5,
       "grade": "F",
-      "cars": 845,
-      "max_queue_cars": 206
+      "cars": 1092,
+      "max_queue_cars": 248
      },
      {
       "name": "Si Ayutthaya",
-      "wait_s": 23.9,
-      "grade": "C",
-      "cars": 551,
-      "max_queue_cars": 58
-     },
-     {
-      "name": "Yothi",
-      "wait_s": 9.9,
-      "grade": "A",
-      "cars": 247,
-      "max_queue_cars": 24
-     }
-    ],
-    "corridor_wait_s": 45.9,
-    "corridor_grade": "D",
-    "stops_per_trip": 1.78,
-    "ped_wait_s": 40.2,
-    "avg_speed_kmh": 19.5,
-    "minutes": 8.0,
-    "bus_speed_kmh": 25.8
-   }
-  },
-  {
-   "plan": {
-    "main_scale": 1.3,
-    "side_scale": 0.7,
-    "offsets": [
-     0,
-     0,
-     0
-    ],
-    "wave": "none"
-   },
-   "score": 58.6,
-   "metrics": {
-    "junctions": [
-     {
-      "name": "Phetchaburi",
-      "wait_s": 110.7,
-      "grade": "F",
-      "cars": 827,
-      "max_queue_cars": 225
-     },
-     {
-      "name": "Si Ayutthaya",
-      "wait_s": 19.1,
+      "wait_s": 15.8,
       "grade": "B",
-      "cars": 553,
-      "max_queue_cars": 56
+      "cars": 709,
+      "max_queue_cars": 42
      },
      {
       "name": "Yothi",
-      "wait_s": 7.6,
+      "wait_s": 2.1,
       "grade": "A",
-      "cars": 231,
-      "max_queue_cars": 20
+      "cars": 305,
+      "max_queue_cars": 8
      }
-    ],
-    "corridor_wait_s": 45.8,
-    "corridor_grade": "D",
-    "stops_per_trip": 1.46,
-    "ped_wait_s": 42.7,
-    "avg_speed_kmh": 19.5,
-    "minutes": 8.0,
-    "bus_speed_kmh": 0.0
+    ]
    }
   },
   {
    "plan": {
-    "main_scale": 1.2,
-    "side_scale": 0.85,
-    "offsets": [
-     0,
-     0,
-     0
-    ],
-    "wave": "none"
+    "type": "actuated",
+    "gap": 2.5,
+    "main_max": 1.6,
+    "side_max": 1.0,
+    "min": 8,
+    "wave": "sensor-tuned"
    },
-   "score": 59.1,
+   "score": 59.8,
    "metrics": {
+    "corridor_wait_s": 46.55,
+    "ped_wait_s": 44.150000000000006,
     "junctions": [
      {
       "name": "Phetchaburi",
-      "wait_s": 102.5,
+      "wait_s": 121.0,
       "grade": "F",
-      "cars": 842,
-      "max_queue_cars": 197
+      "cars": 1066,
+      "max_queue_cars": 247
      },
      {
       "name": "Si Ayutthaya",
-      "wait_s": 24.6,
-      "grade": "C",
-      "cars": 557,
-      "max_queue_cars": 62
+      "wait_s": 16.5,
+      "grade": "B",
+      "cars": 699,
+      "max_queue_cars": 44
      },
      {
       "name": "Yothi",
-      "wait_s": 12.3,
-      "grade": "B",
-      "cars": 235,
-      "max_queue_cars": 29
+      "wait_s": 1.9,
+      "grade": "A",
+      "cars": 287,
+      "max_queue_cars": 8
      }
-    ],
-    "corridor_wait_s": 46.5,
-    "corridor_grade": "D",
-    "stops_per_trip": 1.88,
-    "ped_wait_s": 42.0,
-    "avg_speed_kmh": 19.1,
-    "minutes": 8.0,
-    "bus_speed_kmh": 0.0
+    ]
    }
   },
   {
    "plan": {
-    "main_scale": 1.3,
-    "side_scale": 0.7,
-    "offsets": [
-     0,
-     71.08433734939759,
-     129.87951807228916
-    ],
-    "wave": "30km/h"
+    "type": "actuated",
+    "gap": 1.5,
+    "main_max": 1.6,
+    "side_max": 1.0,
+    "min": 8,
+    "wave": "sensor-tuned"
    },
    "score": 60.6,
    "metrics": {
+    "corridor_wait_s": 47.05,
+    "ped_wait_s": 45.3,
     "junctions": [
      {
       "name": "Phetchaburi",
-      "wait_s": 114.9,
+      "wait_s": 123.8,
       "grade": "F",
-      "cars": 827,
-      "max_queue_cars": 223
+      "cars": 1050,
+      "max_queue_cars": 246
      },
      {
       "name": "Si Ayutthaya",
-      "wait_s": 18.9,
+      "wait_s": 16.0,
       "grade": "B",
-      "cars": 556,
-      "max_queue_cars": 52
+      "cars": 702,
+      "max_queue_cars": 44
      },
      {
       "name": "Yothi",
-      "wait_s": 8.6,
+      "wait_s": 1.7,
       "grade": "A",
-      "cars": 242,
-      "max_queue_cars": 23
+      "cars": 292,
+      "max_queue_cars": 6
      }
-    ],
-    "corridor_wait_s": 47.5,
-    "corridor_grade": "D",
-    "stops_per_trip": 1.46,
-    "ped_wait_s": 43.7,
-    "avg_speed_kmh": 19.2,
-    "minutes": 8.0,
-    "bus_speed_kmh": 27.5
+    ]
    }
   },
   {
    "plan": {
-    "main_scale": 1.0,
-    "side_scale": 1.0,
-    "offsets": [
-     0,
-     71.08433734939759,
-     129.87951807228916
-    ],
-    "wave": "30km/h"
+    "type": "actuated",
+    "gap": 2.5,
+    "main_max": 1.8,
+    "side_max": 1.2,
+    "min": 8,
+    "wave": "sensor-tuned"
    },
-   "score": 66.2,
+   "score": 61.7,
    "metrics": {
+    "corridor_wait_s": 47.55,
+    "ped_wait_s": 47.3,
     "junctions": [
      {
       "name": "Phetchaburi",
-      "wait_s": 101.9,
+      "wait_s": 119.2,
       "grade": "F",
-      "cars": 832,
-      "max_queue_cars": 228
+      "cars": 1088,
+      "max_queue_cars": 259
      },
      {
       "name": "Si Ayutthaya",
-      "wait_s": 42.5,
-      "grade": "D",
-      "cars": 546,
-      "max_queue_cars": 100
-     },
-     {
-      "name": "Yothi",
-      "wait_s": 16.2,
+      "wait_s": 14.9,
       "grade": "B",
-      "cars": 231,
-      "max_queue_cars": 36
-     }
-    ],
-    "corridor_wait_s": 53.5,
-    "corridor_grade": "D",
-    "stops_per_trip": 2.19,
-    "ped_wait_s": 42.5,
-    "avg_speed_kmh": 18.3,
-    "minutes": 8.0,
-    "bus_speed_kmh": 27.2
-   }
-  },
-  {
-   "plan": {
-    "main_scale": 1.0,
-    "side_scale": 1.0,
-    "offsets": [
-     0,
-     0,
-     0
-    ],
-    "wave": "none"
-   },
-   "score": 69.8,
-   "metrics": {
-    "junctions": [
-     {
-      "name": "Phetchaburi",
-      "wait_s": 110.6,
-      "grade": "F",
-      "cars": 821,
-      "max_queue_cars": 233
-     },
-     {
-      "name": "Si Ayutthaya",
-      "wait_s": 45.1,
-      "grade": "D",
-      "cars": 522,
-      "max_queue_cars": 108
-     },
-     {
-      "name": "Yothi",
-      "wait_s": 18.3,
-      "grade": "B",
-      "cars": 228,
-      "max_queue_cars": 31
-     }
-    ],
-    "corridor_wait_s": 58.0,
-    "corridor_grade": "E",
-    "stops_per_trip": 2.3,
-    "ped_wait_s": 39.3,
-    "avg_speed_kmh": 17.4,
-    "minutes": 8.0,
-    "bus_speed_kmh": 0.0
-   }
-  },
-  {
-   "plan": {
-    "main_scale": 0.85,
-    "side_scale": 1.2,
-    "offsets": [
-     0,
-     71.08433734939759,
-     129.87951807228916
-    ],
-    "wave": "30km/h"
-   },
-   "score": 80.8,
-   "metrics": {
-    "junctions": [
-     {
-      "name": "Phetchaburi",
-      "wait_s": 114.6,
-      "grade": "F",
-      "cars": 780,
-      "max_queue_cars": 261
-     },
-     {
-      "name": "Si Ayutthaya",
-      "wait_s": 67.8,
-      "grade": "E",
-      "cars": 500,
-      "max_queue_cars": 105
-     },
-     {
-      "name": "Yothi",
-      "wait_s": 23.6,
-      "grade": "C",
-      "cars": 229,
+      "cars": 707,
       "max_queue_cars": 38
-     }
-    ],
-    "corridor_wait_s": 68.7,
-    "corridor_grade": "E",
-    "stops_per_trip": 2.39,
-    "ped_wait_s": 40.3,
-    "avg_speed_kmh": 16.0,
-    "minutes": 8.0,
-    "bus_speed_kmh": 26.3
-   }
-  },
-  {
-   "plan": {
-    "main_scale": 0.85,
-    "side_scale": 1.2,
-    "offsets": [
-     0,
-     0,
-     0
-    ],
-    "wave": "none"
-   },
-   "score": 83.6,
-   "metrics": {
-    "junctions": [
-     {
-      "name": "Phetchaburi",
-      "wait_s": 116.6,
-      "grade": "F",
-      "cars": 785,
-      "max_queue_cars": 260
-     },
-     {
-      "name": "Si Ayutthaya",
-      "wait_s": 69.5,
-      "grade": "E",
-      "cars": 507,
-      "max_queue_cars": 146
      },
      {
       "name": "Yothi",
-      "wait_s": 23.8,
-      "grade": "C",
-      "cars": 228,
-      "max_queue_cars": 37
+      "wait_s": 2.3,
+      "grade": "A",
+      "cars": 310,
+      "max_queue_cars": 9
      }
-    ],
-    "corridor_wait_s": 70.0,
-    "corridor_grade": "E",
-    "stops_per_trip": 2.73,
-    "ped_wait_s": 45.4,
-    "avg_speed_kmh": 15.9,
-    "minutes": 8.0,
-    "bus_speed_kmh": 35.4
+    ]
    }
   },
   {
    "plan": {
-    "main_scale": 0.7,
-    "side_scale": 1.3,
-    "offsets": [
-     0,
-     71.08433734939759,
-     129.87951807228916
-    ],
-    "wave": "30km/h"
+    "type": "actuated",
+    "gap": 2.5,
+    "main_max": 2.2,
+    "side_max": 1.4,
+    "min": 8,
+    "wave": "sensor-tuned"
    },
-   "score": 85.1,
+   "score": 65.0,
    "metrics": {
+    "corridor_wait_s": 48.5,
+    "ped_wait_s": 54.85,
     "junctions": [
      {
       "name": "Phetchaburi",
-      "wait_s": 118.2,
+      "wait_s": 126.9,
       "grade": "F",
-      "cars": 783,
-      "max_queue_cars": 261
-     },
-     {
-      "name": "Si Ayutthaya",
-      "wait_s": 60.8,
-      "grade": "E",
-      "cars": 492,
-      "max_queue_cars": 115
-     },
-     {
-      "name": "Yothi",
-      "wait_s": 38.2,
-      "grade": "D",
-      "cars": 221,
-      "max_queue_cars": 49
-     }
-    ],
-    "corridor_wait_s": 72.4,
-    "corridor_grade": "E",
-    "stops_per_trip": 2.27,
-    "ped_wait_s": 42.3,
-    "avg_speed_kmh": 16.5,
-    "minutes": 8.0,
-    "bus_speed_kmh": 29.2
-   }
-  },
-  {
-   "plan": {
-    "main_scale": 0.7,
-    "side_scale": 1.3,
-    "offsets": [
-     0,
-     0,
-     0
-    ],
-    "wave": "none"
-   },
-   "score": 103.5,
-   "metrics": {
-    "junctions": [
-     {
-      "name": "Phetchaburi",
-      "wait_s": 126.7,
-      "grade": "F",
-      "cars": 730,
+      "cars": 1060,
       "max_queue_cars": 311
      },
      {
       "name": "Si Ayutthaya",
-      "wait_s": 110.1,
-      "grade": "F",
-      "cars": 440,
-      "max_queue_cars": 208
+      "wait_s": 15.2,
+      "grade": "B",
+      "cars": 722,
+      "max_queue_cars": 45
      },
      {
       "name": "Yothi",
-      "wait_s": 39.2,
-      "grade": "D",
-      "cars": 228,
-      "max_queue_cars": 46
+      "wait_s": 1.4,
+      "grade": "A",
+      "cars": 299,
+      "max_queue_cars": 7
      }
-    ],
-    "corridor_wait_s": 92.0,
-    "corridor_grade": "F",
-    "stops_per_trip": 2.27,
-    "ped_wait_s": 38.2,
-    "avg_speed_kmh": 14.3,
-    "minutes": 8.0,
-    "bus_speed_kmh": 43.7
+    ]
+   }
+  },
+  {
+   "plan": {
+    "type": "actuated",
+    "gap": 1.5,
+    "main_max": 2.2,
+    "side_max": 1.4,
+    "min": 8,
+    "wave": "sensor-tuned"
+   },
+   "score": 66.3,
+   "metrics": {
+    "corridor_wait_s": 49.150000000000006,
+    "ped_wait_s": 57.25,
+    "junctions": [
+     {
+      "name": "Phetchaburi",
+      "wait_s": 125.8,
+      "grade": "F",
+      "cars": 1068,
+      "max_queue_cars": 275
+     },
+     {
+      "name": "Si Ayutthaya",
+      "wait_s": 19.7,
+      "grade": "B",
+      "cars": 728,
+      "max_queue_cars": 61
+     },
+     {
+      "name": "Yothi",
+      "wait_s": 1.9,
+      "grade": "A",
+      "cars": 280,
+      "max_queue_cars": 11
+     }
+    ]
+   }
+  },
+  {
+   "plan": {
+    "type": "actuated",
+    "gap": 1.5,
+    "main_max": 2.2,
+    "side_max": 1.0,
+    "min": 8,
+    "wave": "sensor-tuned"
+   },
+   "score": 67.0,
+   "metrics": {
+    "corridor_wait_s": 51.15,
+    "ped_wait_s": 52.85,
+    "junctions": [
+     {
+      "name": "Phetchaburi",
+      "wait_s": 131.8,
+      "grade": "F",
+      "cars": 1064,
+      "max_queue_cars": 291
+     },
+     {
+      "name": "Si Ayutthaya",
+      "wait_s": 18.0,
+      "grade": "B",
+      "cars": 701,
+      "max_queue_cars": 53
+     },
+     {
+      "name": "Yothi",
+      "wait_s": 2.5,
+      "grade": "A",
+      "cars": 300,
+      "max_queue_cars": 8
+     }
+    ]
+   }
+  },
+  {
+   "plan": {
+    "type": "actuated",
+    "gap": 2.5,
+    "main_max": 2.2,
+    "side_max": 1.0,
+    "min": 8,
+    "wave": "sensor-tuned"
+   },
+   "score": 67.1,
+   "metrics": {
+    "corridor_wait_s": 50.7,
+    "ped_wait_s": 54.6,
+    "junctions": [
+     {
+      "name": "Phetchaburi",
+      "wait_s": 130.6,
+      "grade": "F",
+      "cars": 1070,
+      "max_queue_cars": 296
+     },
+     {
+      "name": "Si Ayutthaya",
+      "wait_s": 16.2,
+      "grade": "B",
+      "cars": 714,
+      "max_queue_cars": 44
+     },
+     {
+      "name": "Yothi",
+      "wait_s": 2.1,
+      "grade": "A",
+      "cars": 298,
+      "max_queue_cars": 9
+     }
+    ]
    }
   }
  ]

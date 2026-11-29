@@ -25,6 +25,7 @@ class Sim:
         self.lock = threading.RLock()
         self.running, self.speed, self.plan, self.period = False, 1, "current", "am"
         self.eng, self.snap, self.n, self.metrics = None, None, 0, None
+        self.cache = b"{}"          # last state as ready-to-send JSON: web requests never wait for SUMO
         self.reset()
         threading.Thread(target=self.loop, daemon=True).start()
     def reset(self):
@@ -33,7 +34,10 @@ class Sim:
             self.n += 1
             self.eng = Engine(self.plan, period=self.period, label=f"live{self.n}")
             for _ in range(int(os.environ.get("WARMUP_STEPS", 360))): self.eng.step()   # warm-up so the street isn't empty
-            self.eng.reset_stats(); self.snap = self.eng.snapshot(); self.metrics = self.eng.metrics()
+            self.eng.reset_stats(); self.snap = self.eng.snapshot(); self.metrics = self.eng.metrics(); self.publish()
+    def publish(self):
+        self.cache = json.dumps({"mode": "live", "running": self.running, "plan": self.plan, "period": self.period, "speed": self.speed,
+                                 "snap": self.snap, "metrics": self.metrics, "ai": bool(os.environ.get("OPENAI_API_KEY"))}).encode()
     def loop(self):
         k = 0
         while True:
@@ -44,11 +48,9 @@ class Sim:
                     self.snap = self.eng.snapshot()
                     k += 1
                     if k % 4 == 0: self.metrics = self.eng.metrics()
-            time.sleep(max(0.0, 0.5 - (time.time() - t0)))
-    def state(self):
-        with self.lock:
-            return {"mode": "live", "running": self.running, "plan": self.plan, "period": self.period, "speed": self.speed,
-                    "snap": self.snap, "metrics": self.metrics, "ai": bool(os.environ.get("OPENAI_API_KEY"))}
+                self.publish()
+            time.sleep(max(0.03, 0.5 - (time.time() - t0)))     # always yield so commands get through
+    def state(self): return json.loads(self.cache)
 
 sim, START_ERROR = None, None
 def boot():
@@ -86,19 +88,22 @@ class H(SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         if u.path.startswith("/api/") and sim is None:
             return self.send_json({"mode": "starting", "error": START_ERROR})
-        if u.path == "/api/state": return self.send_json(sim.state())
+        if u.path == "/api/state":
+            b = sim.cache; self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         if u.path == "/api/explain": return self.send_json({"text": explain(q.get("q"))})
         if u.path == "/api/cmd":
             do = q.get("do")
             if do == "start": sim.running = True
             elif do == "pause": sim.running = False
+            sim.publish()
             if "speed" in q: sim.speed = max(1, min(4, int(float(q["speed"]))))
             if "plan" in q and q["plan"] in ("current", "sensor", "lumos"):
                 with sim.lock: sim.plan = q["plan"]; sim.eng.set_plan(q["plan"]); sim.eng.reset_stats()
             if "period" in q and q["period"] in ("am", "day", "pm") and q["period"] != sim.period:
                 sim.period = q["period"]; sim.reset()
             if do == "restart": sim.reset()
-            return self.send_json({"ok": True})
+            sim.publish(); return self.send_json({"ok": True})
         return super().do_GET()
 
 if __name__ == "__main__":

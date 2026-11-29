@@ -24,6 +24,9 @@ def write(lumos=None, path=os.path.join(HERE, "plans.add.xml")):
             xml.append(f'    <param key="detector-gap" value="{L["gap"]}"/><param key="passing-time" value="{L["gap"]}"/>')
             long_ = [k for k, (d, s) in enumerate(ph) if d >= 20 and is_green(s)]
             for k, (d, s) in enumerate(ph):
+                ped_only = not any(ch in "Gg" for ch in s[:-8]) and "G" in s      # all-red-for-cars phase, people only
+                prev_ped = k > 0 and not any(ch in "Gg" for ch in ph[k-1][1][:-8]) and "G" in ph[k-1][1]
+                if L.get("drop_ped_phase") and (ped_only or (prev_ped and "G" not in s and "g" not in s and "y" not in s)): continue
                 if k in long_:
                     mx = L["main_max"] if k == long_[0] else L["side_max"]
                     xml.append(f'    <phase duration="{d}" minDur="{L["min"]}" maxDur="{int(d * mx)}" state="{s}"/>')

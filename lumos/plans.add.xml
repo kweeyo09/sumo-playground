@@ -10,13 +10,14 @@
     <phase duration="5" state="rrrrgGgGgrrrrgGgGgrrrrrrr"/>
     <phase duration="4" state="rrrryyyyyrrrryyyyyrrrrrrr"/>
   </tlLogic>
-  <tlLogic id="cluster_1700516924_1714885728_4087023894_4513866826" type="static" programID="lumos" offset="0">
-    <phase duration="55" state="gGGgrrrrrgGGgrrrrrrGGrrGr"/>
+  <tlLogic id="cluster_1700516924_1714885728_4087023894_4513866826" type="actuated" programID="lumos" offset="0">
+    <param key="detector-gap" value="1.5"/><param key="passing-time" value="1.5"/>
+    <phase duration="46" minDur="8" maxDur="82" state="gGGgrrrrrgGGgrrrrrrGGrrGr"/>
     <phase duration="5" state="gGGgrrrrrgGGgrrrrrrrrrrrr"/>
     <phase duration="4" state="yyygrrrrryyygrrrrrrrrrrrr"/>
     <phase duration="6" state="rrrGrrrrrrrrGrrrrrrrrrrrr"/>
     <phase duration="4" state="rrryrrrrrrrryrrrrrrrrrrrr"/>
-    <phase duration="39" state="rrrrgGgGgrrrrgGgGgGrrGGrG"/>
+    <phase duration="46" minDur="8" maxDur="55" state="rrrrgGgGgrrrrgGgGgGrrGGrG"/>
     <phase duration="5" state="rrrrgGgGgrrrrgGgGgrrrrrrr"/>
     <phase duration="4" state="rrrryyyyyrrrryyyyyrrrrrrr"/>
   </tlLogic>
@@ -31,11 +32,12 @@
     <phase duration="5" state="rrrrrrrrrrrrrrrrrrGGGGG"/>
     <phase duration="5" state="rrrrrrrrrrrrrrrrrrrrrrr"/>
   </tlLogic>
-  <tlLogic id="cluster_3144129322_3144129323_360167257_66269499" type="static" programID="lumos" offset="71">
-    <phase duration="55" state="gGGGgrrrrGGGGgrrrrrGrGr"/>
+  <tlLogic id="cluster_3144129322_3144129323_360167257_66269499" type="actuated" programID="lumos" offset="0">
+    <param key="detector-gap" value="1.5"/><param key="passing-time" value="1.5"/>
+    <phase duration="46" minDur="8" maxDur="82" state="gGGGgrrrrGGGGgrrrrrGrGr"/>
     <phase duration="5" state="gGGGgrrrrGGGGgrrrrrrrrr"/>
     <phase duration="4" state="yyyyyrrrryyyyyrrrrrrrrr"/>
-    <phase duration="39" state="rrrrrGGGgrrrrrgGGgrrGrr"/>
+    <phase duration="46" minDur="8" maxDur="55" state="rrrrrGGGgrrrrrgGGgrrGrr"/>
     <phase duration="5" state="rrrrrGGGgrrrrrgGGgrrrrr"/>
     <phase duration="4" state="rrrrryyyyrrrrryyyyrrrrr"/>
     <phase duration="5" state="rrrrrrrrrrrrrrrrrrGGGGG"/>
@@ -49,10 +51,11 @@
     <phase duration="5" state="rrrGrrrGGrr"/>
     <phase duration="4" state="rrrGrrryyrr"/>
   </tlLogic>
-  <tlLogic id="joinedS_1656007333_272661890" type="static" programID="lumos" offset="129">
-    <phase duration="67" state="GGGGGGGrrrr"/>
+  <tlLogic id="joinedS_1656007333_272661890" type="actuated" programID="lumos" offset="0">
+    <param key="detector-gap" value="1.5"/><param key="passing-time" value="1.5"/>
+    <phase duration="56" minDur="8" maxDur="100" state="GGGGGGGrrrr"/>
     <phase duration="4" state="yyyGyyyrrrr"/>
-    <phase duration="43" state="rrrGrrrGGGG"/>
+    <phase duration="51" minDur="8" maxDur="61" state="rrrGrrrGGGG"/>
     <phase duration="5" state="rrrGrrrGGrr"/>
     <phase duration="4" state="rrrGrrryyrr"/>
   </tlLogic>
