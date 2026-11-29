@@ -38,8 +38,8 @@ def sumo_binary(gui=False):
 
 class Engine:
     _net = None
-    def __init__(self, plan="current", period="am", seed=1, label="live", plans_file=None):
-        self.plan, self.period, self.label = plan, period, label
+    def __init__(self, plan="current", period="am", seed=1, label="live", plans_file=None, cam_params=None):
+        self.plan, self.period, self.label, self.cam_params = plan, period, label, cam_params
         add = [os.path.join(HERE, "types.add.xml"), plans_file or os.path.join(HERE, "plans.add.xml")]
         routes = [os.path.join(HERE, f"veh_{period}.rou.xml"), os.path.join(HERE, f"bus_{period}.rou.xml"), os.path.join(HERE, "ped.rou.xml")]
         cmd = [sumo_binary(), "-n", NET, "-a", ",".join(add), "-r", ",".join(routes),
@@ -68,8 +68,12 @@ class Engine:
         self.set_plan(plan); self.reset_stats()
 
     def set_plan(self, plan):
-        self.plan = plan
-        for tl, _ in JUNCTIONS: self.c.trafficlight.setProgram(tl, {"current": "0", "sensor": "sensor", "lumos": "lumos"}[plan])
+        self.plan = plan; self.ctrl = None
+        for tl, _ in JUNCTIONS: self.c.trafficlight.setProgram(tl, {"current": "0", "sensor": "sensor", "lumos": "0", "lumos_old": "lumos"}[plan])
+        if plan == "lumos":            # camera-fed Lumos drives the normal phases itself (camera.py)
+            from camera import CameraLumos
+            from plans import phases
+            self.ctrl = CameraLumos(self.c, Engine._net, [tl for tl, _ in JUNCTIONS], phases(NET), self.cam_params)
 
     def reset_stats(self):
         self.t0 = self.c.simulation.getTime()
@@ -81,6 +85,7 @@ class Engine:
 
     def step(self):
         c = self.c; c.simulationStep(); t = c.simulation.getTime()
+        if self.ctrl: self.ctrl.step(t)
         for v in c.simulation.getDepartedIDList(): self.dep[v] = t
         ids = c.vehicle.getIDList()
         for v in ids:
