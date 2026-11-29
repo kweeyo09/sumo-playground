@@ -39,7 +39,8 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 .map canvas{width:100%;height:100%;display:block}
 .legend{position:absolute;left:12px;bottom:12px;display:flex;gap:14px;background:#0e1214e0;border:1px solid var(--line);padding:7px 10px;font-size:12px;color:#c9d3d1}
 .legend span{display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
-.maphint{position:absolute;right:12px;bottom:12px;background:#0e1214e0;border:1px solid var(--line);padding:7px 10px;font:12px var(--mono);color:var(--muted)}
+.maphint{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;background:#0e1214e0;border:1px solid var(--line);padding:5px 8px;font:12px var(--mono);color:var(--muted)}
+.zb{width:34px;height:34px;background:var(--surface2);border:1px solid var(--line);color:var(--lime);font:700 17px var(--sans)}
 /* benchmark */
 .bench{padding:0 16px 14px}
 .btable{width:100%;border-collapse:collapse}
@@ -95,7 +96,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
       <div class="ph"><h2>Live traffic</h2><small id="planNow">CURRENT LIGHTS</small></div>
       <div class="map"><canvas id="cv" aria-label="Map of Phaya Thai Road with live traffic"></canvas>
         <div class="legend"><span><i class="dot" style="background:#ffbd4a"></i>Motorbike</span><span><i class="dot" style="background:#e4ece8"></i>Car</span><span><i class="dot" style="background:#6ac7ff"></i>Bus</span><span><i class="dot" style="background:#8fe388;border-radius:50%"></i>Walking</span><span><i class="dot" style="background:#ff5a5a"></i>Stopped</span></div>
-        <div class="maphint">Scroll to zoom · drag to move</div>
+        <div class="maphint"><button class="zb" onclick="zoom(1.3)" aria-label="Zoom in">＋</button><button class="zb" onclick="zoom(1/1.3)" aria-label="Zoom out">－</button><button class="zb" onclick="fit()" aria-label="Reset view">⤢</button><span>drag to move</span></div>
       </div>
     </section>
 
@@ -205,7 +206,8 @@ async function boot() {
     setInterval(async () => { const s = await api("/api/state"); if (!s || !s.snap) return;
       if (!snap || s.snap.t !== snap.t) { prev = snap; snap = s.snap; snapAt = performance.now(); gap = 500;
         prevV = new Map((prev?.v || []).map(v => [v[5], v])); prevP = new Map((prev?.p || []).map(p => [p[3], p])); }
-      metrics = s.metrics; }, 120);
+      metrics = s.metrics;
+      if (s.running !== running) { running = s.running; $("play").textContent = running ? "❚❚ Pause" : "▶ Start"; } }, 120);
     setInterval(renderKpis, 1000);
   } else { setStatus("RECORDED RUN", false); loadReplay(); }
 }
@@ -219,7 +221,8 @@ function fit() { resize(); const J = STREET.junctions; const xs = J.map(j => j[1
   view.s = Math.min(W / (Math.max(...xs) - Math.min(...xs) + 420), H / (Math.max(...ys) - Math.min(...ys) + 300)); }
 addEventListener("resize", fit);
 const S = (x, y) => [W / 2 + (x - view.x) * view.s, H / 2 - (y - view.y) * view.s];
-cv.addEventListener("wheel", e => { e.preventDefault(); const k = e.deltaY < 0 ? 1.15 : 1 / 1.15; view.s = Math.max(.15, Math.min(12, view.s * k)); }, { passive: false });
+function zoom(k) { view.s = Math.max(.15, Math.min(12, view.s * k)); }
+cv.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
 let drag = null; cv.addEventListener("mousedown", e => drag = [e.clientX, e.clientY]); addEventListener("mouseup", () => drag = null);
 addEventListener("mousemove", e => { if (!drag) return; view.x -= (e.clientX - drag[0]) * devicePixelRatio / view.s; view.y += (e.clientY - drag[1]) * devicePixelRatio / view.s; drag = [e.clientX, e.clientY]; });
 cv.addEventListener("dblclick", fit);
