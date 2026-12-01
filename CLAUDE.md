@@ -85,10 +85,16 @@ Official benchmark (3 seeds x 15 min, 5 min warm-up, same traffic for every plan
 Open issues (be honest about these):
 - **Teleports:** 2-11 per 15-min run. About half are queue spill-back jams at the Si Ayutthaya mid-block U-turn node `360170909`, the rest motorbike sublane collisions. Shown in the benchmark output; not hidden.
 - **Si Ayutthaya volume:** BMA counts it at Mor Leng (~1.2 km east) at ~2,290 four-wheelers/h, but its 2-lane approach can't carry that in the model. It uses side-road volume until someone checks the real lanes (see `fit_traffic.py` docstring).
-- **Si Ayutthaya people-only phase** was lost in the left-hand rebuild. Still unchecked against the real junction.
+- **Si Ayutthaya people-only phase** was lost in the left-hand rebuild. Checked 1 Dec 2026 without a result:
+  - OSM has only the signal nodes and one marked crossing 37 m from the centre. Walk phases aren't mapped.
+  - A web search found nothing for this junction.
+  - Needs Street View, a site visit, or BMA's Traffic and Transportation Department.
 - **Turn shares** (15% left, 10% right) and **motorbikes** (0.6 per 4-wheeler) are assumptions: BMA counts neither.
 - **`lumos_old`** (`plans.py`) assumes the first long green is the main road; at the joined Yothi junction it isn't. Only affects `lumos_old`, not the benchmark.
-- **Fines and points** in `copilot.py` are from news reports, not the official text. Re-check before showing them as legal fact.
+- **Fines and points** in `copilot.py` are from news reports, not the official text. Re-checked 1 Dec 2026:
+  - Red light, not stopping for people on a zebra crossing, and speeding (each up to 4,000 baht) agree across Thai PBS, Matichon, Prachachat and the PRD.
+  - **Stopping on the crossing (s.57) is unsure:** 500 baht in the 1979 Act; a Cofact fact-check says 2,000 after the 2022 amendment.
+  - The Royal Gazette PDF (ratchakitcha.soc.go.th, 2565/A/028) blocks automated downloads. Open it in a browser to settle it.
 - **Drive route south -> north** starts at `150890448#0`, not `159378391#0`: the latter now needs a banned right turn.
 - **Render** does not auto-deploy: trigger a deploy after a push.
 

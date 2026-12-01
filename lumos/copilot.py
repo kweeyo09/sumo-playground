@@ -15,8 +15,11 @@ RULES = {
                       law="Land Traffic Act B.E. 2522 s.22(2): stop behind the stop line on red"),
     "zebra_people": dict(title="Didn't stop for people on a zebra crossing", fine=4000, points=1,
                          law="Stop at least 3 m before a crossing when people are on it"),
+    # UNSURE (checked 1 Dec 2026): 500 baht is the 1979 Act's figure for s.57 (no stopping on or within 3 m of a crossing).
+    # A Cofact fact-check says the 13th amendment (2022) raised it to 2,000 via s.148; no other source confirmed it,
+    # and the Royal Gazette PDF couldn't be fetched. Check the official text before changing or showing it as legal fact.
     "zebra_stopped": dict(title="Stopped on the crossing", fine=500, points=0,
-                          law="Don't stop on a pedestrian crossing"),
+                          law="Land Traffic Act s.57: don't stop on a pedestrian crossing"),
     "speeding": dict(title="Speeding", fine=4000, points=1,
                      law="60 km/h on Bangkok roads (all but 13) from 24 Dec 2024; s.67"),
     # Driving against traffic (up to 2,000 baht) can't happen here: SUMO only lets vehicles drive the right way.
