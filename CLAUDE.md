@@ -80,7 +80,7 @@ Official benchmark (3 seeds x 15 min, 5 min warm-up, same traffic for every plan
 - Tuning (step 2): `cam_search.py` screened 18 settings, then ran the best 3 (all max-pressure mode) on the full 3-seed test (`results/cam_search_3seeds_900s.json`). Best: am 30 / day 43 / pm 27 s vs default 38 / 37 / 36 s. But max-pressure jams Phetchaburi in about 1 run of 9 (14-42 teleports, queue up to 655 cars; sd 16-64 s), while the default queue mode never did. **Not adopted: the default `P` (queue mode) stays the published Lumos.** Next idea: max-pressure with a Phetchaburi exit-full guard, re-verified on 3 seeds.
 - Riding co-pilot (step 3): built (`copilot.py`, Ride panel on the live page). Speed mode 71 (7 + ignore the speed limit), otherwise speeding is impossible. Tested: a reckless ride logs red-light and speeding faults, a careful ride logs none.
 - Heathrow (step 4): imported and published (`world/areas/heathrow/`, page `?area=heathrow`). 3 seeds x 15 min: Current 137 / 70 / 144 s, Sensor 47 / 31 / 59 s, Lumos 34 / 34 / 36 s (am / day / pm). Lumos wins both rush hours, ties Sensor in the daytime; Bath Road / Nene Road is F under every plan. Road works: 3 layouts (A4 EB nearside, EB offside, WB nearside, ~550 m); a 280 m closure gave identical results to 585 m, so length is no longer varied. **Caveat:** junction wait doesn't count the queue at the closure itself (fixed timer: 27-63 teleports at the merge), so add total time lost per trip as a second measure. "Current" there is netconvert's default timing, not TfL's. The engine now counts a stopped car on a road shared by two junctions only for the junction it heads to, and skips junctions with <10 cars from the average (no effect on Phaya Thai: no shared roads).
-- Hosting: `start_public.bat` built. Pushed to GitHub `lefthand-camera`; Render still needs a manual deploy, and GitHub Pages serves the `gh-pages` branch (whole repo; page at `/lumos/web/`), so push the finished commit there to update the public page.
+- Hosting: `start_public.bat` built. On 1 Dec 2026, `lefthand-camera` was fast-forwarded to `main` (Render deploys from it) and to `gh-pages` (GitHub Pages: whole repo, page at `/lumos/web/`). Both now serve the left-hand numbers.
 
 Open issues (be honest about these):
 - **Teleports:** 2-11 per 15-min run. About half are queue spill-back jams at the Si Ayutthaya mid-block U-turn node `360170909`, the rest motorbike sublane collisions. Shown in the benchmark output; not hidden.
@@ -96,7 +96,6 @@ Open issues (be honest about these):
   - **Stopping on the crossing (s.57) is unsure:** 500 baht in the 1979 Act; a Cofact fact-check says 2,000 after the 2022 amendment.
   - The Royal Gazette PDF (ratchakitcha.soc.go.th, 2565/A/028) blocks automated downloads. Open it in a browser to settle it.
 - **Drive route south -> north** starts at `150890448#0`, not `159378391#0`: the latter now needs a banned right turn.
-- **Render** does not auto-deploy: trigger a deploy after a push.
 
 ## Build order
 
@@ -199,5 +198,5 @@ First test case: road works near Heathrow, for example on the A4 Bath Road along
 | Where | What | Notes |
 |---|---|---|
 | GitHub Pages | Recorded version, always on: https://kweeyo09.github.io/sumo-playground/ | |
-| Render free | https://lumos-phaya-thai.onrender.com | 0.1 CPU, so slow. Sleeps after 15 minutes. Not auto-deploying: trigger a deploy after a push. |
+| Render free | https://lumos-phaya-thai.onrender.com | 0.1 CPU, so slow. Sleeps after 15 minutes. Auto-deploys every commit on `main` (service `lumos-phaya-thai`, Frankfurt). |
 | Laptop + Cloudflare Tunnel | Fast and free: the best way to demo live | Built: run `lumos/start_public.bat` (needs `cloudflared`: `winget install --id Cloudflare.cloudflared`). It starts `server.py`, opens a quick tunnel and prints the trycloudflare.com link. The link changes every run. |
