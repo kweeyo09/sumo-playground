@@ -1,9 +1,11 @@
-"""Lumos: real Phaya Thai street (from OpenStreetMap) simulated in SUMO.
+"""Lumos: a real street (from OpenStreetMap) simulated in SUMO. Phaya Thai Road, Bangkok is the default area.
 
-Three light plans on the same 3 real junctions:
-  current : the fixed 120 s timer every junction has today (one plan, all day, no coordination)
-  sensor  : the same phases, but sensors stretch or cut each green (SUMO 'actuated')
-  lumos   : our plan: computer-tested cycle, green split and green-wave timing (optimise.py)
+An area is a folder with an area.json (street, junctions, traffic per time of day; see area.py).
+Light plans on the area's signal junctions:
+  current   : the fixed 120 s timer (one plan, all day, no coordination)
+  sensor    : the same phases, but sensors stretch or cut each green (SUMO 'actuated')
+  lumos     : camera-fed Lumos (camera.py) decides every second whether to keep or end each green
+  lumos_old : sensor lights with computer-tuned limits (plans.py)
 
 Benchmark: every junction gets a grade A-F from the average wait per car,
 using the standard bands traffic engineers use for signalised junctions
@@ -13,14 +15,11 @@ import os, random, shutil, statistics as st
 import xml.etree.ElementTree as ET
 import traci
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-NET = os.path.join(HERE, "street.net.xml")
+from area import Area, HERE
+
+DEFAULT = Area()                 # Phaya Thai Road
+NET, JUNCTIONS = DEFAULT.net, DEFAULT.junctions    # kept for older scripts
 STEP = 0.5
-JUNCTIONS = [  # south -> north along Phaya Thai Road
-    ("cluster_1700516924_1714885728_4087023894_4513866826", "Phetchaburi"),
-    ("cluster_3144129322_3144129323_360167257_66269499", "Si Ayutthaya"),
-    ("joinedS_1656007333_272661890", "Yothi"),
-]
 GRADES = [(10, "A"), (20, "B"), (35, "C"), (55, "D"), (80, "E"), (1e9, "F")]
 def grade(delay_s): return next(g for lim, g in GRADES if delay_s <= lim)
 
@@ -37,12 +36,15 @@ def sumo_binary(gui=False):
     raise SystemExit("Can't find SUMO. Run: python -m pip install eclipse-sumo traci")
 
 class Engine:
-    _net = None
-    def __init__(self, plan="current", period="am", seed=1, label="live", plans_file=None, cam_params=None):
+    _nets = {}
+    def __init__(self, plan="current", period="am", seed=1, label="live", plans_file=None, cam_params=None, area=None, roadworks=None):
+        """area: an Area or a folder with area.json (default Phaya Thai). roadworks: name of a closure in area.json, or None."""
+        self.area = area if isinstance(area, Area) else (Area(area) if area else DEFAULT)
+        self.J = self.area.junctions
         self.plan, self.period, self.label, self.cam_params = plan, period, label, cam_params
-        add = [os.path.join(HERE, "types.add.xml"), plans_file or os.path.join(HERE, "plans.add.xml")]
-        routes = [os.path.join(HERE, f"veh_{period}.rou.xml"), os.path.join(HERE, f"bus_{period}.rou.xml"), os.path.join(HERE, "ped.rou.xml")]
-        cmd = [sumo_binary(), "-n", NET, "-a", ",".join(add), "-r", ",".join(routes),
+        add = [plans_file if plans_file and f.endswith("plans.add.xml") else f for f in self.area.additional]
+        routes = self.area.routes(period)
+        cmd = [sumo_binary(), "-n", self.area.net, "-a", ",".join(add), "-r", ",".join(routes),
                "--step-length", str(STEP), "--lateral-resolution", "0.8", "--seed", str(seed),
                "--no-step-log", "true", "--no-warnings", "true", "--time-to-teleport", "180",
                "--ignore-route-errors", "true", "--pedestrian.model", "striping"]
@@ -50,12 +52,13 @@ class Engine:
         # approach zone of each junction = its incoming roads plus the roads feeding them, up to ~250 m back,
         # so long queues that spill back still count towards that junction's grade
         import sumolib
-        net = Engine._net or sumolib.net.readNet(NET, withInternal=True); Engine._net = net
+        net = Engine._nets.get(self.area.net) or sumolib.net.readNet(self.area.net, withInternal=True); Engine._nets[self.area.net] = net
+        self.net = net
         # the inside of each junction = the internal lanes its signals control (works for joined junctions too)
         self.inside = {tl: sorted({self.c.lane.getEdgeID(l[0][2]) for l in self.c.trafficlight.getControlledLinks(tl)
-                                   if l and l[0][2] and not l[0][0].startswith(":")}) for tl, _ in JUNCTIONS}
+                                   if l and l[0][2] and not l[0][0].startswith(":")}) for tl, _ in self.J}
         self.incoming = {}
-        for tl, _ in JUNCTIONS:
+        for tl, _ in self.J:
             first = {self.c.lane.getEdgeID(l[0][0]) for l in self.c.trafficlight.getControlledLinks(tl) if l and not l[0][0].startswith(":")}
             zone, frontier = set(first), [(e, net.getEdge(e).getLength()) for e in first]
             while frontier:
@@ -65,28 +68,35 @@ class Engine:
                     if p.getID() in zone or p.getFunction() != "" or not p.allows("passenger"): continue
                     zone.add(p.getID()); frontier.append((p.getID(), dist + p.getLength()))
             self.incoming[tl] = sorted(zone)
+        # a road in two junctions' zones (close junctions): a stopped car there counts only for the junction it is heading to
+        n_zones = {}
+        for tl in self.incoming:
+            for e in self.incoming[tl]: n_zones[e] = n_zones.get(e, 0) + 1
+        self.shared = {e for e, k in n_zones.items() if k > 1}
+        self.closed = self.area.close_lanes(self.c, roadworks)
         self.set_plan(plan); self.reset_stats()
 
     def set_plan(self, plan):
         self.plan = plan; self.ctrl = None
-        for tl, _ in JUNCTIONS: self.c.trafficlight.setProgram(tl, {"current": "0", "sensor": "sensor", "lumos": "0", "lumos_old": "lumos"}[plan])
+        for tl, _ in self.J: self.c.trafficlight.setProgram(tl, {"current": "0", "sensor": "sensor", "lumos": "0", "lumos_old": "lumos"}[plan])
         if plan == "lumos":            # camera-fed Lumos drives the normal phases itself (camera.py)
             from camera import CameraLumos
             from plans import phases
-            self.ctrl = CameraLumos(self.c, Engine._net, [tl for tl, _ in JUNCTIONS], phases(NET), self.cam_params)
+            self.ctrl = CameraLumos(self.c, self.net, [tl for tl, _ in self.J], phases(self.area.net), self.cam_params)
 
     def reset_stats(self):
         self.t0 = self.c.simulation.getTime()
         self.dep, self.stops, self.bus, self.bus_now = {}, [], [], {}
         self.halt_prev, self.nstop = {}, {}
         self.ped_wait = {}
-        self.jq = {tl: {"stopped_s": 0.0, "seen": set(), "max_queue": 0} for tl, _ in JUNCTIONS}
-        self.speed_sum = 0.0; self.speed_n = 0; self.bus_sum = 0.0; self.bus_n = 0
+        self.jq = {tl: {"stopped_s": 0.0, "seen": set(), "max_queue": 0} for tl, _ in self.J}
+        self.speed_sum = 0.0; self.speed_n = 0; self.bus_sum = 0.0; self.bus_n = 0; self.teleports = 0
 
     def step(self):
         c = self.c; c.simulationStep(); t = c.simulation.getTime()
         if self.ctrl: self.ctrl.step(t)
         for v in c.simulation.getDepartedIDList(): self.dep[v] = t
+        self.teleports += c.simulation.getStartingTeleportNumber()   # sanity check: a healthy street has ~0
         ids = c.vehicle.getIDList()
         for v in ids:
             h = c.vehicle.getSpeed(v) < 0.5
@@ -103,9 +113,14 @@ class Engine:
             for v in ids:
                 if v.startswith("bus"): self.bus_now[v] = c.vehicle.getTimeLoss(v)
         # per-junction stopped delay (every step) -> average wait per car -> grade
-        for tl, _ in JUNCTIONS:
+        for tl, _ in self.J:
             J = self.jq[tl]; halted = 0
-            for e in self.incoming[tl]: halted += c.edge.getLastStepHaltingNumber(e)
+            for e in self.incoming[tl]:
+                if e not in self.shared: halted += c.edge.getLastStepHaltingNumber(e); continue
+                for v in c.edge.getLastStepVehicleIDs(e):
+                    if c.vehicle.getSpeed(v) < 0.1:
+                        nxt = c.vehicle.getNextTLS(v)
+                        if nxt and nxt[0][0] == tl: halted += 1
             for e in self.inside[tl]: J["seen"].update(c.edge.getLastStepVehicleIDs(e))   # cars that went through
             J["stopped_s"] += halted * STEP; J["max_queue"] = max(J["max_queue"], halted)
         if int(t * 2) % 2 == 0:
@@ -119,18 +134,20 @@ class Engine:
 
     def metrics(self):
         out = {"junctions": []}
-        for tl, name in JUNCTIONS:
+        for tl, name in self.J:
             J = self.jq[tl]
             n = len(J["seen"]); wait = 1.3 * J["stopped_s"] / max(1, n)   # stopped delay x 1.3 ~ total control delay
             out["junctions"].append({"name": name, "wait_s": round(wait, 1), "grade": grade(wait),
                                      "cars": n, "max_queue_cars": J["max_queue"]})
-        allw = [j["wait_s"] for j in out["junctions"]]
+        # a junction almost no car went through has no meaningful wait: leave it out of the area average
+        allw = [j["wait_s"] for j in out["junctions"] if j["cars"] >= 10] or [j["wait_s"] for j in out["junctions"]]
         out["corridor_wait_s"] = round(st.mean(allw), 1); out["corridor_grade"] = grade(out["corridor_wait_s"])
         out["stops_per_trip"] = round(st.mean(self.stops), 2) if self.stops else 0
         out["ped_wait_s"] = round(st.mean(self.ped_wait.values()), 1) if self.ped_wait else 0
         out["avg_speed_kmh"] = round(3.6 * self.speed_sum / max(1, self.speed_n), 1)
         out["minutes"] = round((self.c.simulation.getTime() - self.t0) / 60, 1)
         out["bus_speed_kmh"] = round(3.6 * self.bus_sum / max(1, self.bus_n), 1)
+        out["teleports"] = self.teleports
         return out
 
     def snapshot(self, every=1):
@@ -143,7 +160,7 @@ class Engine:
         for p in c.person.getIDList():
             x, y = c.person.getPosition(p); ps.append([round(x, 1), round(y, 1), 1 if c.person.getWaitingTime(p) > 0 else 0, p])
         lights = {}
-        for tl, name in JUNCTIONS:
+        for tl, name in self.J:
             s = c.trafficlight.getRedYellowGreenState(tl)
             lights[name] = s
         return {"t": round(c.simulation.getTime(), 1), "v": vs, "p": ps, "l": lights}

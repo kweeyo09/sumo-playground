@@ -1,0 +1,23 @@
+<connections>
+  <!-- Real turn bans at our junctions, taken from OpenStreetMap turn-restriction relations.
+       OSM maps each big junction as 4 nodes joined by short one-way links. netconvert's junctions.join
+       merges those links away, so it can no longer read the restrictions and silently allows every turn.
+       We re-apply them here on the joined junction. -->
+
+  <!-- Ratchathewi (Phaya Thai x Phetchaburi) -->
+  <!-- Phaya Thai northbound: no right turn onto Phetchaburi (OSM rel 15449959, 13045845) -->
+  <delete from="157801902#0" to="157800015#0"/>
+  <!-- Phaya Thai southbound: no right turn onto Phetchaburi 06:00-20:00, buses excepted (OSM rel 15449960).
+       All our periods (7-9, 9-17, 17-19) fall inside those hours, and none of our bus lines make this turn. -->
+  <delete from="309100306#0" to="481527561#0"/>
+  <!-- Phetchaburi westbound: no right turn onto Phaya Thai (OSM rel 19267897) -->
+  <delete from="185059751#0" to="481010899#0"/>
+  <!-- no U-turns inside the junction (OSM rel 19267895, 20598139) -->
+  <delete from="185059751#0" to="157800015#0"/>
+  <delete from="806664812#0" to="481527561#0"/>
+  <!-- Phetchaburi eastbound -> right onto Phaya Thai stays open for cars (OSM rel 13045811 bans lorries only). -->
+
+  <!-- Si Ayutthaya x Phaya Thai: no right turn from Si Ayutthaya onto Phaya Thai, either side (OSM rel 7444901, 19343535, 19343537) -->
+  <delete from="309100310#0" to="1024938031#0"/>
+  <delete from="309100311#0" to="479211733"/>
+</connections>

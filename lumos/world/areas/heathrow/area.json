@@ -1,0 +1,111 @@
+{
+ "name": "heathrow",
+ "title": "A4 Bath Road",
+ "place": "Heathrow, London",
+ "country": "GB",
+ "lefthand": true,
+ "speed_limit_kmh": 48,
+ "net": "street.net.xml",
+ "additional": [
+  "types.add.xml",
+  "plans.add.xml"
+ ],
+ "junctions": [
+  [
+   "cluster_10772252108_11499684479_1645281485_303362_#1more",
+   "Newport Road / Bath Road"
+  ],
+  [
+   "GS_cluster_21258936_287619",
+   "Bath Road / Nene Road"
+  ],
+  [
+   "joinedS_25946794_cluster_2010515719_2748621107_2748621300_5850596128_#1more",
+   "Bath Road / Boltons Lane"
+  ],
+  [
+   "joinedS_1637999355_cluster_18199495_18199499_2010515688_2146336277",
+   "Bath Road / High Street Harlington"
+  ],
+  [
+   "joinedS_1667485266_cluster_1697948295_1697948303_1697948353",
+   "Northern Perimeter Road / Hatton Road North"
+  ]
+ ],
+ "periods": {
+  "am": {
+   "label": "8–9 AM",
+   "clock": "08:00",
+   "routes": [
+    "veh_am.rou.xml",
+    "ped.rou.xml"
+   ]
+  },
+  "day": {
+   "label": "Daytime",
+   "clock": "12:00",
+   "routes": [
+    "veh_day.rou.xml",
+    "ped.rou.xml"
+   ]
+  },
+  "pm": {
+   "label": "5–6 PM",
+   "clock": "17:00",
+   "routes": [
+    "veh_pm.rou.xml",
+    "ped.rou.xml"
+   ]
+  }
+ },
+ "drive_routes": {},
+ "roadworks": [
+  {
+   "name": "eb_nearside_400",
+   "label": "A4 eastbound: nearside lane shut, 585 m",
+   "lanes": [
+    "-1158328198_0",
+    "49879378#0_0",
+    "-704765023_0"
+   ],
+   "junction": "Newport Road / Bath Road"
+  },
+  {
+   "name": "eb_offside_400",
+   "label": "A4 eastbound: offside lane shut, 585 m",
+   "lanes": [
+    "-1158328198_1",
+    "49879378#0_1",
+    "-704765023_1"
+   ],
+   "junction": "Newport Road / Bath Road"
+  },
+  {
+   "name": "wb_nearside_400",
+   "label": "A4 westbound: nearside lane shut, 528 m",
+   "lanes": [
+    "1132264010#0_0",
+    "1422570096_0",
+    "-1132264009_0",
+    "190102858#0_0"
+   ],
+   "junction": "Newport Road / Bath Road"
+  }
+ ],
+ "footer": "Real street from OpenStreetMap · traffic from DfT road traffic counts · simulated with SUMO",
+ "bus_label": "Buses (part of the traffic mix)",
+ "bbox": [
+  -0.475,
+  51.476,
+  -0.43,
+  51.488
+ ],
+ "assumptions": [
+  "Counts: DfT count points (annual average daily flow by direction, 2025).",
+  "Busiest hour = 8.5% (am), 9% (pm) of the day's traffic; daytime hour = 6% (assumption).",
+  "Vehicle mix from the same counts: car 78%, van 11%, hgv 3%, bus 7%, moto 1%.",
+  "Roads without a count point: only the traffic that routes through them to the counted roads.",
+  "People walking: random trips on the footpaths, one every 10 s (assumption)."
+ ],
+ "imported": "2026-11-30"
+}

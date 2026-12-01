@@ -1,0 +1,8 @@
+<data>
+  <interval id="day" begin="0" end="3600">
+    <edge id="132788131#1" entered="555"/>
+    <edge id="190439414#0" entered="406"/>
+    <edge id="-704765022#3" entered="517"/>
+    <edge id="704765022#0" entered="509"/>
+  </interval>
+</data>

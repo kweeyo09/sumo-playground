@@ -32,12 +32,20 @@ For example: road works near Heathrow. Import the area, test which lane closure 
 | `lumos/bench.py` | **Fair benchmark.** Every plan runs on the same seeds, with a 5 min warm-up then a measured run. `python bench.py current,sensor,lumos am 1,2,3 900` |
 | `lumos/evaluate.py` | One run. `run(plan, period, warm, dur, seed, cam=params)` |
 | `lumos/export_street.py` | Net → `web/data/street.js`, the map drawing. Generic: reuse it for imported areas. |
-| `lumos/batch.py` | Records the replays plus `compare.json` for the static GitHub Pages version. |
+| `lumos/batch.py` | Publisher: runs (or reads `--from-bench`) the benchmark, writes `compare.json`/`compare.js`, `street.js`, `area.js` and 120 s replays for the static GitHub Pages version. `--area` for imported areas. |
 | `lumos/server.py` | Live server. `python server.py` → http://localhost:8000. Also runs on Render (`$PORT`). |
 | `lumos/web/index.html` | The one page: map, benchmark table, KPIs, AI line. |
-| `lumos/veh_*.rou.xml`, `bus_*`, `ped.rou.xml` | Traffic fitted to BMA crossroad counts, Jan–Oct 2026. Adds 0.6 motorbikes per 4-wheeler, which is an assumption. |
+| `lumos/veh_*.rou.xml`, `bus_*`, `ped.rou.xml` | Traffic fitted to BMA crossroad counts, Jan–Oct 2026. Re-fitted on the left-hand net by `fit_traffic.py`. Adds 0.6 motorbikes per 4-wheeler, which is an assumption. |
 | `corridor/`, `sumo/`, `viewer/` | Older hackathon versions. Unlinked; leave them alone. |
 | `reports/` | Research reports: Thai urban services, congestion and SUMO. |
+| `lumos/fix_osm.py`, `turns.con.xml`, `joins.nod.xml` | Street fixes used by `build_street.sh`: missing lane counts, OSM turn bans re-applied after the junction join, Yothi as one junction. Each fix has a comment with its OSM source. |
+| `lumos/fit_traffic.py` | Re-fits traffic to the BMA counts on the left-hand net (routeSampler, edge + turn counts). Writes `counts_*`, `turns_*`, `veh_*`, `bus_*`, `ped.rou.xml`. |
+| `lumos/area.py`, `lumos/area.json` | An *area* = a folder with `area.json` (net, junctions, periods, drive routes, road works). `engine.py`, `bench.py`, `batch.py` take `--area`. Phaya Thai is the default. |
+| `lumos/copilot.py` | Riding co-pilot: instructor lines, Thai-rule faults, debrief. Used by `server.py` (`/api/drive`, `/api/debrief`). |
+| `lumos/cam_search.py` | Tunes `camera.py`'s `P`: 10 min screen, then 3 seeds x 15 min x am/day/pm against Sensor. Writes `cam_search.json`. |
+| `lumos/world/import_area.py` | "Any road" importer: OSM -> street -> traffic (DfT counts in the UK) -> junctions -> road works -> `area.json`. Areas live in `lumos/world/areas/<name>/`, published to `lumos/web/areas/<name>/`. |
+| `lumos/start_public.bat` | Live server + Cloudflare quick tunnel; prints the public link. |
+| `lumos/results/` | Saved benchmark outputs. `lefthand_fixed_bench_3seeds_900s.json` is the current official one. |
 
 Setup: `pip install -r lumos/requirements.txt`. That pins eclipse-sumo, traci and sumolib to 1.28.0.
 
@@ -55,23 +63,34 @@ export PATH="$(python -c "import sumo,os;print(os.path.join(sumo.SUMO_HOME,'bin'
 
 ## STATUS: read this first
 
-**The model drove on the RIGHT until 29 Nov 2026. Thailand drives on the LEFT.**
+**Step 1 is done (30 Nov 2026). The street drives on the LEFT and Phetchaburi no longer gridlocks.** All numbers on the page, the replays and the README are from the fixed left-hand street. The old right-hand numbers (Current 77 s, Sensor 51 s, Lumos old 54 s) and the first left-hand test (`results/lefthand_first_test_am_seed1_600s.json`) are history only.
 
-The street has now been rebuilt with `--lefthand`. Everything below is the state of that fix.
+What was wrong: netconvert merges each big junction's nodes and silently drops OSM turn bans; the old routes sent 50-70% of some approaches round banned right turns; six Phaya Thai segments had no lane tag (2 lanes instead of 3); `--ramps.guess` invented ramps; Yothi was two signals 4.5 m apart. Fixed in `fix_osm.py`, `turns.con.xml`, `joins.nod.xml`, `build_street.sh`; traffic re-fitted with `fit_traffic.py`.
 
-- Every number in `lumos/web/data/compare.json`, the replays, the live site and the README is from the **wrong-side street. Treat it as invalid.**
-  - Old right-hand figures, 7–9 am wait per car: Current 77 s, Sensor 51 s, Lumos (old) 54 s.
-- First left-hand test (1 seed, 10 min, am) is in `lumos/results/lefthand_first_test_am_seed1_600s.json`:
+Official benchmark (3 seeds x 15 min, 5 min warm-up, same traffic for every plan; wait per car, mean +/- sd), `lumos/results/lefthand_fixed_bench_3seeds_900s.json`:
 
-  | Plan | Wait per car | Phetchaburi | Si Ayutthaya | Yothi |
-  |---|---|---|---|---|
-  | Current | 160 s | 369 | 87 | 23 |
-  | Sensor | 126 s | 272 | 103 | 3 |
-  | Lumos (camera v1) | 171 s | 455 | 58 | 1.5 |
+| Plan | 7-9 am | Day | 5-7 pm | am Phetchaburi / Si Ayutthaya / Yothi | am speed |
+|---|---|---|---|---|---|
+| Current | 122 +/- 10 F | 150 +/- 13 F | 117 +/- 4 F | 93 / 138 / 135 | 16.1 km/h |
+| Sensor | 54 +/- 2 D | 54 +/- 2 D | 47 +/- 1 D | 99 / 37 / 25 | 19.4 km/h |
+| **Lumos (camera)** | **38 +/- 3 D** | **37 +/- 2 D** | **36 +/- 2 D** | 76 / 20 / 19 | 21.7 km/h |
 
-  Phetchaburi gridlocks under every plan. **Suspect the model, not the lights.**
-- With `--lefthand`, the crossings now come out of the first netconvert pass. `crossings.con.xml` is no longer used.
-- Si Ayutthaya lost its people-only phase in the rebuild. Check whether the real junction has one.
+- Camera Lumos beats Sensor in every period, by far more than the spread, so the page names it the winner.
+- Sensitivity run with Si Ayutthaya at main-road volume gives the same order (`results/lefthand_fixed_bench_siayutthaya_main_3seeds_900s.json`).
+- Tuning (step 2): `cam_search.py` screened 18 settings, then ran the best 3 (all max-pressure mode) on the full 3-seed test (`results/cam_search_3seeds_900s.json`). Best: am 30 / day 43 / pm 27 s vs default 38 / 37 / 36 s. But max-pressure jams Phetchaburi in about 1 run of 9 (14-42 teleports, queue up to 655 cars; sd 16-64 s), while the default queue mode never did. **Not adopted: the default `P` (queue mode) stays the published Lumos.** Next idea: max-pressure with a Phetchaburi exit-full guard, re-verified on 3 seeds.
+- Riding co-pilot (step 3): built (`copilot.py`, Ride panel on the live page). Speed mode 71 (7 + ignore the speed limit), otherwise speeding is impossible. Tested: a reckless ride logs red-light and speeding faults, a careful ride logs none.
+- Heathrow (step 4): imported and published (`world/areas/heathrow/`, page `?area=heathrow`). 3 seeds x 15 min: Current 137 / 70 / 144 s, Sensor 47 / 31 / 59 s, Lumos 34 / 34 / 36 s (am / day / pm). Lumos wins both rush hours, ties Sensor in the daytime; Bath Road / Nene Road is F under every plan. Road works: 3 layouts (A4 EB nearside, EB offside, WB nearside, ~550 m); a 280 m closure gave identical results to 585 m, so length is no longer varied. **Caveat:** junction wait doesn't count the queue at the closure itself (fixed timer: 27-63 teleports at the merge), so add total time lost per trip as a second measure. "Current" there is netconvert's default timing, not TfL's. The engine now counts a stopped car on a road shared by two junctions only for the junction it heads to, and skips junctions with <10 cars from the average (no effect on Phaya Thai: no shared roads).
+- Hosting: `start_public.bat` built. Pushed to GitHub `lefthand-camera`; Render still needs a manual deploy, and GitHub Pages serves the `gh-pages` branch (whole repo; page at `/lumos/web/`), so push the finished commit there to update the public page.
+
+Open issues (be honest about these):
+- **Teleports:** 2-11 per 15-min run. About half are queue spill-back jams at the Si Ayutthaya mid-block U-turn node `360170909`, the rest motorbike sublane collisions. Shown in the benchmark output; not hidden.
+- **Si Ayutthaya volume:** BMA counts it at Mor Leng (~1.2 km east) at ~2,290 four-wheelers/h, but its 2-lane approach can't carry that in the model. It uses side-road volume until someone checks the real lanes (see `fit_traffic.py` docstring).
+- **Si Ayutthaya people-only phase** was lost in the left-hand rebuild. Still unchecked against the real junction.
+- **Turn shares** (15% left, 10% right) and **motorbikes** (0.6 per 4-wheeler) are assumptions: BMA counts neither.
+- **`lumos_old`** (`plans.py`) assumes the first long green is the main road; at the joined Yothi junction it isn't. Only affects `lumos_old`, not the benchmark.
+- **Fines and points** in `copilot.py` are from news reports, not the official text. Re-check before showing them as legal fact.
+- **Drive route south -> north** starts at `150890448#0`, not `159378391#0`: the latter now needs a banned right turn.
+- **Render** does not auto-deploy: trigger a deploy after a push.
 
 ## Build order
 
@@ -175,4 +194,4 @@ First test case: road works near Heathrow, for example on the A4 Bath Road along
 |---|---|---|
 | GitHub Pages | Recorded version, always on: https://kweeyo09.github.io/sumo-playground/ | |
 | Render free | https://lumos-phaya-thai.onrender.com | 0.1 CPU, so slow. Sleeps after 15 minutes. Not auto-deploying: trigger a deploy after a push. |
-| Laptop + Cloudflare Tunnel | Fast and free: the best way to demo live | Not built yet. Add `start_public.bat`: start `server.py`, then `cloudflared tunnel --url http://localhost:8000`, and print the link. |
+| Laptop + Cloudflare Tunnel | Fast and free: the best way to demo live | Built: run `lumos/start_public.bat` (needs `cloudflared`: `winget install --id Cloudflare.cloudflared`). It starts `server.py`, opens a quick tunnel and prints the trycloudflare.com link. The link changes every run. |

@@ -1,0 +1,12 @@
+<additional>
+  <!-- vehicle mix from the counts: {'car': 0.778, 'van': 0.1073, 'hgv': 0.0343, 'bus': 0.0659, 'moto': 0.0145} -->
+  <vTypeDistribution id="mix">
+    <vType id="car" vClass="passenger" length="4.6" accel="2.6" decel="4.5" sigma="0.5" speedFactor="normc(1.0,0.1,0.8,1.3)" probability="0.778"/>
+    <vType id="van" vClass="delivery" length="5.5" accel="2.2" decel="4.5" sigma="0.5" speedFactor="normc(1.0,0.1,0.8,1.3)" probability="0.1073"/>
+    <vType id="hgv" vClass="truck" length="12.0" accel="1.1" decel="4.0" sigma="0.5" speedFactor="normc(0.95,0.08,0.8,1.1)" probability="0.0343"/>
+    <vType id="bus" vClass="bus" length="12.0" accel="1.2" decel="4.0" sigma="0.4" speedFactor="normc(0.9,0.08,0.7,1.1)" probability="0.0659"/>
+    <vType id="moto" vClass="motorcycle" length="2.2" width="0.8" accel="3.0" decel="6.0" sigma="0.5" latAlignment="arbitrary" probability="0.0145"/>
+  </vTypeDistribution>
+  <vType id="you" vClass="motorcycle" length="2.2" width="0.8" accel="3.0" decel="6.0" sigma="0" color="255,79,216" latAlignment="center"/>
+  <vType id="ped" vClass="pedestrian" speed="1.3" speedDev="0.2"/>
+</additional>

@@ -20,6 +20,8 @@ P = dict(
     pressure=2,        # end green when the red road has this many times more cars waiting (+2)
     fair_wait=100,     # s: if someone on red has waited this long, end the green
     jam=0.75,          # exit road this full = blocked
+    mode="queue",      # "queue": compare queues; "pressure": max-pressure (queue in minus queue already on the exit roads)
+    margin=3,          # pressure mode: switch when another green has this many more cars of pressure
 )
 
 def is_long_green(dur, state): return dur >= 20 and any(ch in "Gg" for ch in state)
@@ -68,6 +70,13 @@ class CameraLumos:
                         arriving += 1
         return queue, arriving, longest
 
+    def exit_queue(self, edges):
+        return sum(self.c.edge.getLastStepHaltingNumber(e) for e in edges)
+
+    def pressure(self, T, k):
+        q, a, _ = self.look(T["served"][k], T)
+        return q + a - self.exit_queue(T["exits"][k])
+
     def exit_blocked(self, edges):
         c = self.c; fr = []
         for e in edges:
@@ -98,6 +107,12 @@ class CameraLumos:
             gq, ga, _ = self.look(T["served"][k], T)
             rq, _, rwait = self.look(others, T)
             cap = p["max_main"] if k == T["main"] else p["max_side"]
+            if p["mode"] == "pressure":
+                mine = self.pressure(T, k)
+                theirs = max((self.pressure(T, j) for j in T["longs"] if j != k), default=-1e9)
+                end = (el >= cap or (rq > 0 and self.exit_blocked(T["exits"][k])) or (rwait > p["fair_wait"] and el >= 20)
+                       or (el >= p["min_green"] and theirs > mine + p["margin"]))
+                c.trafficlight.setPhaseDuration(T["id"], 0 if end else 2); continue
             end = (el >= cap
                    or (rq > 0 and gq + ga == 0)                            # this road is empty, the other has cars
                    or (rq > 0 and self.exit_blocked(T["exits"][k]))        # green into a full road helps nobody

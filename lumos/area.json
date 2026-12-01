@@ -1,0 +1,29 @@
+{
+ "name": "phaya_thai",
+ "title": "Phaya Thai Road",
+ "place": "Bangkok",
+ "country": "TH",
+ "lefthand": true,
+ "speed_limit_kmh": 60,
+ "net": "street.net.xml",
+ "additional": ["types.add.xml", "plans.add.xml"],
+ "junctions": [
+  ["cluster_1700516924_1714885728_4087023894_4513866826", "Phetchaburi"],
+  ["cluster_3144129322_3144129323_360167257_66269499", "Si Ayutthaya"],
+  ["cluster_1656007333_272661890", "Yothi"]
+ ],
+ "periods": {
+  "am":  {"label": "7–9 AM",  "clock": "07:00", "routes": ["veh_am.rou.xml", "bus_am.rou.xml", "ped.rou.xml"]},
+  "day": {"label": "Daytime", "clock": "09:00", "routes": ["veh_day.rou.xml", "bus_day.rou.xml", "ped.rou.xml"]},
+  "pm":  {"label": "5–7 PM",  "clock": "17:00", "routes": ["veh_pm.rou.xml", "bus_pm.rou.xml", "ped.rou.xml"]}
+ },
+ "drive_routes": {
+  "ns": {"label": "North → South", "from": "835519383#1", "to": "806664809#1"},
+  "sn": {"label": "South → North", "from": "150890448#0", "to": "223847145#2"}
+ },
+ "roadworks": [],
+ "speed_ref": {"kmh": 20.9, "label": "Real Bangkok rush (TomTom)"},
+ "bus_label": "Buses on Phaya Thai",
+ "footer": "Real street from OpenStreetMap · traffic from Bangkok City Hall counts, 2026 · simulated with SUMO",
+ "sources": "Street: OpenStreetMap (fix_osm.py, turns.con.xml). Traffic: BMA crossroad counts Jan-Oct 2026 (fit_traffic.py)."
+}

@@ -1,0 +1,24 @@
+<data>
+  <!-- assumption: 15% left, 10% right where allowed, rest straight -->
+  <interval id="am" begin="0" end="3600">
+    <edgeRelation from="157801902#0" to="481527561#0" count="357"/>
+    <edgeRelation from="157801902#0" to="481010899#0" count="2022"/>
+    <edgeRelation from="185059751#0" to="481010902#0" count="357"/>
+    <edgeRelation from="185059751#0" to="481527561#0" count="2022"/>
+    <edgeRelation from="309100306#0" to="157800015#0" count="357"/>
+    <edgeRelation from="309100306#0" to="481010902#0" count="2022"/>
+    <edgeRelation from="806664812#0" to="481010899#0" count="357"/>
+    <edgeRelation from="806664812#0" to="157800015#0" count="1784"/>
+    <edgeRelation from="806664812#0" to="481010902#0" count="238"/>
+    <edgeRelation from="309100303" to="479211730#0" count="357"/>
+    <edgeRelation from="309100303" to="1024938031#0" count="1784"/>
+    <edgeRelation from="309100303" to="1010499609#0" count="238"/>
+    <edgeRelation from="309100304#0" to="1010499609#0" count="357"/>
+    <edgeRelation from="309100304#0" to="479211733" count="1784"/>
+    <edgeRelation from="309100304#0" to="479211730#0" count="238"/>
+    <edgeRelation from="309100310#0" to="479211733" count="58"/>
+    <edgeRelation from="309100310#0" to="479211730#0" count="329"/>
+    <edgeRelation from="309100311#0" to="1024938031#0" count="58"/>
+    <edgeRelation from="309100311#0" to="1010499609#0" count="329"/>
+  </interval>
+</data>

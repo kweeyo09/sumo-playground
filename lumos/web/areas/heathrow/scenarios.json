@@ -1,0 +1,1025 @@
+{
+ "eb_nearside_400": {
+  "current": {
+   "am": {
+    "corridor_wait_s": 114.2,
+    "corridor_wait_sd": 1.0,
+    "runs": 3,
+    "stops_per_trip": 4.4,
+    "ped_wait_s": 44.6,
+    "avg_speed_kmh": 17.6,
+    "bus_speed_kmh": 0.0,
+    "teleports": 52,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 84.6,
+      "max_queue_cars": 42
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 266.3,
+      "max_queue_cars": 92
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 29.0,
+      "max_queue_cars": 14
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 191.0,
+      "max_queue_cars": 50
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 67.7,
+    "corridor_wait_sd": 2.2,
+    "runs": 3,
+    "stops_per_trip": 4.14,
+    "ped_wait_s": 42.1,
+    "avg_speed_kmh": 22.8,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 30.5,
+      "max_queue_cars": 24
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 203.0,
+      "max_queue_cars": 81
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 27.2,
+      "max_queue_cars": 14
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 77.7,
+      "max_queue_cars": 20
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 127.1,
+    "corridor_wait_sd": 6.3,
+    "runs": 3,
+    "stops_per_trip": 4.18,
+    "ped_wait_s": 41.7,
+    "avg_speed_kmh": 17.4,
+    "bus_speed_kmh": 0.0,
+    "teleports": 63,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 130.3,
+      "max_queue_cars": 42
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 278.0,
+      "max_queue_cars": 94
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 25.5,
+      "max_queue_cars": 12
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 201.8,
+      "max_queue_cars": 49
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  },
+  "sensor": {
+   "am": {
+    "corridor_wait_s": 46.3,
+    "corridor_wait_sd": 5.4,
+    "runs": 3,
+    "stops_per_trip": 4.04,
+    "ped_wait_s": 37.5,
+    "avg_speed_kmh": 23.9,
+    "bus_speed_kmh": 0.0,
+    "teleports": 6,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 9.5,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 176.1,
+      "max_queue_cars": 99
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 13.0,
+      "max_queue_cars": 16
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 32.9,
+      "max_queue_cars": 18
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 30.8,
+    "corridor_wait_sd": 2.9,
+    "runs": 3,
+    "stops_per_trip": 3.18,
+    "ped_wait_s": 34.7,
+    "avg_speed_kmh": 29.4,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 5.5,
+      "max_queue_cars": 8
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 113.6,
+      "max_queue_cars": 75
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 12.9,
+      "max_queue_cars": 14
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 22.0,
+      "max_queue_cars": 10
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 55.5,
+    "corridor_wait_sd": 6.4,
+    "runs": 3,
+    "stops_per_trip": 4.2,
+    "ped_wait_s": 36.2,
+    "avg_speed_kmh": 23.2,
+    "bus_speed_kmh": 0.0,
+    "teleports": 30,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 23.1,
+      "max_queue_cars": 27
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 185.6,
+      "max_queue_cars": 102
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 11.7,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 57.0,
+      "max_queue_cars": 26
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  },
+  "lumos": {
+   "am": {
+    "corridor_wait_s": 33.9,
+    "corridor_wait_sd": 0.8,
+    "runs": 3,
+    "stops_per_trip": 3.76,
+    "ped_wait_s": 52.9,
+    "avg_speed_kmh": 26.1,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 3.6,
+      "max_queue_cars": 7
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 129.4,
+      "max_queue_cars": 78
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 11.5,
+      "max_queue_cars": 19
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 25.1,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 34.2,
+    "corridor_wait_sd": 1.7,
+    "runs": 3,
+    "stops_per_trip": 3.47,
+    "ped_wait_s": 57.3,
+    "avg_speed_kmh": 28.1,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 3.2,
+      "max_queue_cars": 9
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 130.4,
+      "max_queue_cars": 71
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 10.3,
+      "max_queue_cars": 17
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 26.9,
+      "max_queue_cars": 14
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 34.1,
+    "corridor_wait_sd": 2.4,
+    "runs": 3,
+    "stops_per_trip": 3.62,
+    "ped_wait_s": 60.3,
+    "avg_speed_kmh": 26.3,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 4.0,
+      "max_queue_cars": 8
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 133.9,
+      "max_queue_cars": 83
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 8.9,
+      "max_queue_cars": 16
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 23.8,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  }
+ },
+ "eb_offside_400": {
+  "current": {
+   "am": {
+    "corridor_wait_s": 129.0,
+    "corridor_wait_sd": 3.5,
+    "runs": 3,
+    "stops_per_trip": 4.55,
+    "ped_wait_s": 45.1,
+    "avg_speed_kmh": 17.1,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 203.0,
+      "max_queue_cars": 44
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 217.0,
+      "max_queue_cars": 78
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 28.6,
+      "max_queue_cars": 14
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 196.4,
+      "max_queue_cars": 49
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 72.7,
+    "corridor_wait_sd": 3.1,
+    "runs": 3,
+    "stops_per_trip": 4.02,
+    "ped_wait_s": 40.5,
+    "avg_speed_kmh": 22.6,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 60.8,
+      "max_queue_cars": 36
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 200.6,
+      "max_queue_cars": 77
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 26.5,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 75.6,
+      "max_queue_cars": 19
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 129.5,
+    "corridor_wait_sd": 4.4,
+    "runs": 3,
+    "stops_per_trip": 4.34,
+    "ped_wait_s": 42.2,
+    "avg_speed_kmh": 16.9,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 194.8,
+      "max_queue_cars": 44
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 226.4,
+      "max_queue_cars": 76
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 25.4,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 200.8,
+      "max_queue_cars": 49
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  },
+  "sensor": {
+   "am": {
+    "corridor_wait_s": 45.1,
+    "corridor_wait_sd": 6.8,
+    "runs": 3,
+    "stops_per_trip": 3.99,
+    "ped_wait_s": 36.0,
+    "avg_speed_kmh": 24.3,
+    "bus_speed_kmh": 0.0,
+    "teleports": 1,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 36.6,
+      "max_queue_cars": 33
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 144.3,
+      "max_queue_cars": 85
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 13.9,
+      "max_queue_cars": 16
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 30.8,
+      "max_queue_cars": 16
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 32.4,
+    "corridor_wait_sd": 2.2,
+    "runs": 3,
+    "stops_per_trip": 3.47,
+    "ped_wait_s": 34.8,
+    "avg_speed_kmh": 28.7,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 5.3,
+      "max_queue_cars": 8
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 119.5,
+      "max_queue_cars": 77
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 11.9,
+      "max_queue_cars": 14
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 25.1,
+      "max_queue_cars": 12
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 56.2,
+    "corridor_wait_sd": 6.5,
+    "runs": 3,
+    "stops_per_trip": 3.76,
+    "ped_wait_s": 35.5,
+    "avg_speed_kmh": 23.1,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 74.5,
+      "max_queue_cars": 37
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 152.6,
+      "max_queue_cars": 85
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 8.9,
+      "max_queue_cars": 17
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 44.7,
+      "max_queue_cars": 22
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  },
+  "lumos": {
+   "am": {
+    "corridor_wait_s": 38.3,
+    "corridor_wait_sd": 3.7,
+    "runs": 3,
+    "stops_per_trip": 3.83,
+    "ped_wait_s": 52.5,
+    "avg_speed_kmh": 25.4,
+    "bus_speed_kmh": 0.0,
+    "teleports": 2,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 28.4,
+      "max_queue_cars": 30
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 133.9,
+      "max_queue_cars": 81
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 7.3,
+      "max_queue_cars": 20
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 21.9,
+      "max_queue_cars": 16
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 33.6,
+    "corridor_wait_sd": 1.8,
+    "runs": 3,
+    "stops_per_trip": 3.37,
+    "ped_wait_s": 48.8,
+    "avg_speed_kmh": 28.1,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 3.0,
+      "max_queue_cars": 7
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 130.4,
+      "max_queue_cars": 68
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 10.0,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 24.4,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 40.5,
+    "corridor_wait_sd": 2.5,
+    "runs": 3,
+    "stops_per_trip": 3.59,
+    "ped_wait_s": 51.9,
+    "avg_speed_kmh": 25.5,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 46.3,
+      "max_queue_cars": 33
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 125.6,
+      "max_queue_cars": 77
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 7.9,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 22.7,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  }
+ },
+ "wb_nearside_400": {
+  "current": {
+   "am": {
+    "corridor_wait_s": 133.9,
+    "corridor_wait_sd": 6.6,
+    "runs": 3,
+    "stops_per_trip": 4.44,
+    "ped_wait_s": 43.5,
+    "avg_speed_kmh": 17.4,
+    "bus_speed_kmh": 0.0,
+    "teleports": 27,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 188.5,
+      "max_queue_cars": 65
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 256.0,
+      "max_queue_cars": 87
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 28.5,
+      "max_queue_cars": 14
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 196.5,
+      "max_queue_cars": 49
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 71.7,
+    "corridor_wait_sd": 2.0,
+    "runs": 3,
+    "stops_per_trip": 4.05,
+    "ped_wait_s": 40.9,
+    "avg_speed_kmh": 22.9,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 40.7,
+      "max_queue_cars": 28
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 208.5,
+      "max_queue_cars": 81
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 27.1,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 82.0,
+      "max_queue_cars": 20
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 149.5,
+    "corridor_wait_sd": 12.6,
+    "runs": 3,
+    "stops_per_trip": 4.31,
+    "ped_wait_s": 40.9,
+    "avg_speed_kmh": 17.3,
+    "bus_speed_kmh": 0.0,
+    "teleports": 27,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 260.7,
+      "max_queue_cars": 65
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 261.1,
+      "max_queue_cars": 85
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 25.8,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 200.0,
+      "max_queue_cars": 49
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  },
+  "sensor": {
+   "am": {
+    "corridor_wait_s": 56.5,
+    "corridor_wait_sd": 8.4,
+    "runs": 3,
+    "stops_per_trip": 4.33,
+    "ped_wait_s": 36.5,
+    "avg_speed_kmh": 22.9,
+    "bus_speed_kmh": 0.0,
+    "teleports": 2,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 50.1,
+      "max_queue_cars": 37
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 163.6,
+      "max_queue_cars": 85
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 15.9,
+      "max_queue_cars": 20
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 53.1,
+      "max_queue_cars": 24
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 31.4,
+    "corridor_wait_sd": 5.3,
+    "runs": 3,
+    "stops_per_trip": 3.74,
+    "ped_wait_s": 35.7,
+    "avg_speed_kmh": 28.7,
+    "bus_speed_kmh": 0.0,
+    "teleports": 6,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 5.3,
+      "max_queue_cars": 9
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 117.2,
+      "max_queue_cars": 70
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 10.4,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 24.3,
+      "max_queue_cars": 10
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 60.8,
+    "corridor_wait_sd": 3.3,
+    "runs": 3,
+    "stops_per_trip": 4.07,
+    "ped_wait_s": 36.2,
+    "avg_speed_kmh": 23.1,
+    "bus_speed_kmh": 0.0,
+    "teleports": 4,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 75.9,
+      "max_queue_cars": 49
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 166.6,
+      "max_queue_cars": 90
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 10.2,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 51.4,
+      "max_queue_cars": 25
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  },
+  "lumos": {
+   "am": {
+    "corridor_wait_s": 35.4,
+    "corridor_wait_sd": 2.5,
+    "runs": 3,
+    "stops_per_trip": 3.65,
+    "ped_wait_s": 54.3,
+    "avg_speed_kmh": 26.2,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 10.0,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 129.0,
+      "max_queue_cars": 76
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 12.7,
+      "max_queue_cars": 19
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 25.4,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "day": {
+    "corridor_wait_s": 34.3,
+    "corridor_wait_sd": 0.7,
+    "runs": 3,
+    "stops_per_trip": 3.41,
+    "ped_wait_s": 58.1,
+    "avg_speed_kmh": 28.4,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 2.7,
+      "max_queue_cars": 7
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 129.3,
+      "max_queue_cars": 68
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 13.5,
+      "max_queue_cars": 17
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 25.9,
+      "max_queue_cars": 13
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   },
+   "pm": {
+    "corridor_wait_s": 36.7,
+    "corridor_wait_sd": 4.2,
+    "runs": 3,
+    "stops_per_trip": 3.81,
+    "ped_wait_s": 53.9,
+    "avg_speed_kmh": 26.1,
+    "bus_speed_kmh": 0.0,
+    "teleports": 0,
+    "junctions": [
+     {
+      "name": "Newport Road / Bath Road",
+      "wait_s": 29.5,
+      "max_queue_cars": 23
+     },
+     {
+      "name": "Bath Road / Nene Road",
+      "wait_s": 122.4,
+      "max_queue_cars": 79
+     },
+     {
+      "name": "Bath Road / Boltons Lane",
+      "wait_s": 9.6,
+      "max_queue_cars": 17
+     },
+     {
+      "name": "Bath Road / High Street Harlington",
+      "wait_s": 21.9,
+      "max_queue_cars": 15
+     },
+     {
+      "name": "Northern Perimeter Road / Hatton Road North",
+      "wait_s": 0.0,
+      "max_queue_cars": 0
+     }
+    ]
+   }
+  }
+ }
+}

@@ -7,9 +7,9 @@ def phases(net=os.path.join(HERE, "street.net.xml")):
         out[tl.get("id")] = [(int(float(p.get("duration"))), p.get("state")) for p in tl.iter("phase")]
     return out
 def is_green(state): return any(ch in "Gg" for ch in state[:-6]) and "y" not in state
-def write(lumos=None, path=os.path.join(HERE, "plans.add.xml")):
+def write(lumos=None, path=os.path.join(HERE, "plans.add.xml"), net=os.path.join(HERE, "street.net.xml")):
     """lumos = {"cycle": C, "green_scale": [..per junction..], "offsets": [..]} ; None keeps 'lumos' = current"""
-    P = phases(); xml = ["<additional>"]
+    P = phases(net); xml = ["<additional>"]
     for i, (tl, ph) in enumerate(sorted(P.items())):
         xml.append(f'  <tlLogic id="{tl}" type="actuated" programID="sensor" offset="0">')
         xml.append('    <param key="detector-gap" value="2.0"/><param key="passing-time" value="2.0"/>')

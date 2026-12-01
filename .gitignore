@@ -7,3 +7,8 @@ lumos/cand.*
 lumos/*.trips.xml
 lumos/*.log
 lumos/street_base.net.xml
+lumos/street_fixed.osm
+lumos/world/areas/*/map.osm
+lumos/world/areas/*/street_base.net.xml
+lumos/world/areas/*/cand.*
+lumos/bench_last.json

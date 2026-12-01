@@ -24,27 +24,33 @@ class Sim:
     def __init__(self):
         self.lock = threading.RLock()
         self.running, self.speed, self.plan, self.period = False, 1, "current", "am"
-        self.eng, self.snap, self.n, self.metrics = None, None, 0, None
+        self.eng, self.snap, self.n, self.metrics, self.drive = None, None, 0, None, None
         self.cache = b"{}"          # last state as ready-to-send JSON: web requests never wait for SUMO
         self.reset()
         threading.Thread(target=self.loop, daemon=True).start()
     def reset(self):
         with self.lock:
             if self.eng: self.eng.close()
-            self.n += 1
+            self.n += 1; self.drive = None
             self.eng = Engine(self.plan, period=self.period, label=f"live{self.n}")
             for _ in range(int(os.environ.get("WARMUP_STEPS", 360))): self.eng.step()   # warm-up so the street isn't empty
             self.eng.reset_stats(); self.snap = self.eng.snapshot(); self.metrics = self.eng.metrics(); self.publish()
     def publish(self):
+        with self.lock:                      # TraCI is one connection: never use it from two threads at once
+            drive = self.drive.state() if self.drive else None
         self.cache = json.dumps({"mode": "live", "running": self.running, "plan": self.plan, "period": self.period, "speed": self.speed,
-                                 "snap": self.snap, "metrics": self.metrics, "ai": bool(os.environ.get("OPENAI_API_KEY"))}).encode()
+                                 "snap": self.snap, "metrics": self.metrics, "drive": drive,
+                                 "drive_routes": {k: r["label"] for k, r in self.eng.area.drive_routes.items()},
+                                 "ai": bool(os.environ.get("OPENAI_API_KEY"))}).encode()
     def loop(self):
         k = 0
         while True:
             t0 = time.time()
             if self.running:
                 with self.lock:
-                    for _ in range(self.speed): self.eng.step()
+                    for _ in range(1 if self.drive and not self.drive.finished else self.speed):   # someone riding: real time
+                        self.eng.step()
+                        if self.drive: self.drive.step()
                     self.snap = self.eng.snapshot()
                     k += 1
                     if k % 4 == 0: self.metrics = self.eng.metrics()
@@ -75,7 +81,23 @@ def explain(question):
     try:
         with urllib.request.urlopen(req, timeout=20) as r: return json.load(r)["choices"][0]["message"]["content"].strip()
     except Exception as e:
-        print("OpenAI failed:", e); return None
+        print("OpenAI failed:", type(e).__name__); return None
+
+def debrief_summary(faults, totals):
+    """Optional AI summary of the ride, grounded only in the fault list (never adds rules or numbers)."""
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key: return None
+    body = json.dumps({"model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), "max_tokens": 160, "messages": [
+        {"role": "system", "content": "You are a calm driving instructor giving a debrief after a motorbike ride in a Bangkok traffic simulation. "
+         "Use ONLY the faults and totals in the JSON. Do not add rules, laws, fines, points or facts that are not in it. "
+         "Fines are maximums: say 'up to'. If there are no faults, say the ride had no recorded faults. 3 short sentences, plain words."},
+        {"role": "user", "content": json.dumps({"faults": faults, "totals": totals})}]}).encode()
+    req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=body,
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r: return json.load(r)["choices"][0]["message"]["content"].strip()
+    except Exception as e:
+        print("OpenAI failed:", type(e).__name__); return None
 
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=WEB, **k)
@@ -92,6 +114,27 @@ class H(SimpleHTTPRequestHandler):
             b = sim.cache; self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         if u.path == "/api/explain": return self.send_json({"text": explain(q.get("q"))})
+        if u.path == "/api/drive":
+            with sim.lock:
+                if q.get("do") == "start" and q.get("route") in sim.eng.area.drive_routes:
+                    from copilot import CoPilot
+                    sim.drive = sim.drive or CoPilot(sim.eng)
+                    if sim.drive.on_road(): sim.eng.c.vehicle.remove(sim.drive.vid)
+                    sim.drive.start(q["route"]); sim.running = True
+                if not sim.drive: return self.send_json({"ok": False, "error": "press Ride first"})
+                try:
+                    sim.drive.control(speed_kmh=q.get("speed"), dv_kmh=q.get("dv"), lane=q.get("lane"))
+                except ValueError:
+                    return self.send_json({"ok": False, "error": "bad number"}, 400)
+                if q.get("do") == "stop":
+                    if sim.drive.on_road(): sim.eng.c.vehicle.remove(sim.drive.vid)
+                    sim.drive.finished = True
+            sim.publish(); return self.send_json({"ok": True})
+        if u.path == "/api/debrief":
+            with sim.lock: d = sim.drive.state() if sim.drive else None
+            if not d: return self.send_json({"faults": [], "totals": None, "summary": None})
+            totals = {k: d[k] for k in ("fines_up_to_baht", "points_lost", "points_left", "suspended")}
+            return self.send_json({"faults": d["faults"], "totals": totals, "summary": debrief_summary(d["faults"], totals) if q.get("ai") else None})
         if u.path == "/api/cmd":
             do = q.get("do")
             if do == "start": sim.running = True

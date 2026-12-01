@@ -1,0 +1,8 @@
+<data>
+  <interval id="am" begin="0" end="3600">
+    <edge id="132788131#1" entered="786"/>
+    <edge id="190439414#0" entered="576"/>
+    <edge id="-704765022#3" entered="732"/>
+    <edge id="704765022#0" entered="721"/>
+  </interval>
+</data>

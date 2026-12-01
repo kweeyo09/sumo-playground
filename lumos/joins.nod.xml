@@ -1,0 +1,6 @@
+<nodes>
+  <!-- Yothi: OSM has two signal nodes 4.5 m apart (where Yothi Road leaves and rejoins Phaya Thai).
+       Left apart, netconvert links them with a 0.2 m road and cars have to stop at two lights inside one junction,
+       which cut Phaya Thai northbound to ~840 cars/h. It is one junction in real life, so join it. -->
+  <join nodes="1656007333 272661890"/>
+</nodes>

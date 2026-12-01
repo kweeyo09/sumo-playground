@@ -70,6 +70,24 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 .ask input{width:260px;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px;font:14px var(--sans)}
 .foot{display:flex;justify-content:space-between;padding-top:14px;font:11px var(--mono);color:var(--muted)}
 .foot a{color:var(--lime);text-decoration:none}
+/* ride it yourself */
+.drive{margin-top:16px}
+[hidden]{display:none!important}
+.dgrid{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:0;border-top:1px solid var(--line)}
+.dgrid>div{padding:14px 16px;border-right:1px solid var(--line)}.dgrid>div:last-child{border-right:0}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.dopts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;color:#c9d3d1}
+.dhelp,.dnote{display:block;margin-top:10px;font:11px var(--mono);color:var(--muted)}
+.dspeed{display:flex;align-items:baseline;gap:8px}.dspeed strong{font:500 54px var(--mono);letter-spacing:-.05em}.dspeed strong.over{color:var(--red)}
+.dspeed small{font:13px var(--mono);color:var(--muted)}.dspeed span{margin-left:auto;font:12px var(--mono);color:var(--muted)}
+.dlight{display:flex;align-items:center;gap:8px;min-height:24px;font:13px var(--mono);color:#c9d3d1}
+.lamp{width:14px;height:14px;border-radius:50%;display:inline-block;background:#555}.lamp.r{background:var(--red);box-shadow:0 0 10px #ff6059}.lamp.y{background:var(--amber)}.lamp.g{background:var(--lime)}
+.dsay{margin:10px 0 0;padding:10px 12px;background:#171c15;border:1px solid #434c38;color:#dfe8d8;font-size:16px;min-height:48px}
+.dpts{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-bottom:6px}.dpts i{height:12px;background:var(--lime)}.dpts i.lost{background:#3a2422}
+.dptsl{font:12px var(--mono);color:var(--muted);margin-bottom:8px}.dptsl b{color:var(--text)}
+#dlist{margin:0;padding-left:20px;max-height:220px;overflow:auto;font-size:14px}#dlist li{margin-bottom:8px}
+#dlist span,#dlist small{display:block;color:var(--muted);font-size:12px}#dlist em{font-style:normal;color:var(--amber);font:12px var(--mono)}
+#dsum{margin:8px 0 0;color:#dfe8d8}.dstatic{padding:16px;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:1100px){.dgrid{grid-template-columns:1fr}.dgrid>div{border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}.map{height:480px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}.ask{flex-wrap:wrap}.ask input{width:100%}}
 @media(max-width:640px){.mast h1 span{display:none}.map{height:380px}.strip{gap:12px}.seg button{padding:10px 11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -80,7 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
   <header class="mast">
     <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="brand"><b>LUMOS</b><small>SMARTER TRAFFIC LIGHTS</small></div>
-    <h1>Phaya Thai Road <span>· Bangkok</span></h1>
+    <h1 id="areaTitle">Phaya Thai Road <span>· Bangkok</span></h1>
     <div class="status" id="status"><i></i><b id="statusText">LOADING</b></div>
     <div class="clock" id="clock">07:00</div>
   </header>
@@ -89,6 +107,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
     <div class="group"><button class="btn primary" id="play">▶ Start</button><button class="btn" id="spd">1×</button></div>
     <div class="group"><span>LIGHTS</span><div class="seg" id="plans"></div></div>
     <div class="group"><span>TIME</span><div class="seg" id="periods"></div></div>
+    <div class="group" id="worksGroup" hidden><span>ROAD WORKS</span><div class="seg" id="works"></div></div>
   </div>
 
   <div class="grid">
@@ -111,22 +130,55 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 
   <div class="kpis" id="kpis"></div>
 
+  <section class="panel drive" id="drivePanel">
+    <div class="ph"><h2>Ride it yourself</h2><small>MOTORBIKE · LIVE INSTRUCTOR</small></div>
+    <div class="dgrid" id="dgrid">
+      <div>
+        <div class="group"><span>ROUTE</span><div class="seg" id="droutes"></div></div>
+        <div class="dbtns">
+          <button class="btn primary" id="dgo">Ride</button>
+          <button class="btn" id="dslow" aria-label="Slower by 5 km/h">− 5</button><button class="btn" id="dfast" aria-label="Faster by 5 km/h">+ 5</button>
+          <button class="btn" id="dbrake">Brake</button>
+          <button class="btn" id="dleft" aria-label="One lane left">◀ Lane</button><button class="btn" id="dright" aria-label="One lane right">Lane ▶</button>
+        </div>
+        <div class="dopts"><label><input type="checkbox" id="dvoice" checked> Voice</label><label><input type="checkbox" id="dfollow" checked> Follow me</label><button class="btn" id="dtilt">Use phone tilt</button></div>
+        <small class="dhelp">Keys: ↑ ↓ speed · ← → lane · B brake</small>
+      </div>
+      <div>
+        <div class="dspeed"><strong id="dspd">–</strong><small>km/h</small><span id="dlim"></span></div>
+        <div class="dlight" id="dlight"></div>
+        <p class="dsay" id="dsay">Pick a route and press Ride.</p>
+      </div>
+      <div>
+        <div class="dpts" id="dpts"></div><div class="dptsl" id="dptsl"></div>
+        <ol id="dlist"></ol>
+        <button class="btn" id="ddebrief">Debrief</button>
+        <p id="dsum"></p>
+        <small class="dnote">Fines are "up to" amounts from news reports (checked 29 Nov 2026), not yet from the official text.</small>
+      </div>
+    </div>
+    <div class="dstatic" id="dstatic" hidden>Riding needs the live simulation. Run <b>python server.py</b> and open http://localhost:8000.</div>
+  </section>
+
   <div class="ask"><div class="am">AI</div><p id="aiText">Press Start to watch the traffic.</p>
     <form id="askf"><input id="askq" placeholder="Ask about the traffic…" aria-label="Ask about the traffic"><button class="btn">Ask</button></form></div>
 
-  <div class="foot"><span>Real street from OpenStreetMap · traffic from Bangkok City Hall counts, 2026 · simulated with SUMO</span><a href="https://github.com/kweeyo09/sumo-playground">Code</a></div>
+  <div class="foot"><span id="footText">Real street from OpenStreetMap · traffic from Bangkok City Hall counts, 2026 · simulated with SUMO</span><a href="https://github.com/kweeyo09/sumo-playground">Code</a></div>
 </div>
 
-<script src="data/street.js"></script>
-<script src="data/compare.js"></script>
 <script>
 const PLANS = [["current","Current"],["sensor","Sensor"],["lumos","Lumos"]];
-const PERIODS = [["am","7–9 AM"],["day","Daytime"],["pm","5–7 PM"]];
+let PERIODS = [["am","7–9 AM"],["day","Daytime"],["pm","5–7 PM"]];
+// ?area=<name> shows an imported area (recorded runs only); no area = Phaya Thai, live when the server runs
+const AREA_NAME = (n => n && /^[a-z0-9_-]+$/i.test(n) ? n : null)(new URLSearchParams(location.search).get("area"));
+const BASE = AREA_NAME ? `areas/${AREA_NAME}/` : "data/";
+let works = "none";
+const load = src => new Promise(res => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = res; document.head.appendChild(s); });
 const GCOL = {A:"var(--gA)",B:"var(--gB)",C:"var(--gC)",D:"var(--gD)",E:"var(--gE)",F:"var(--gF)"};
 const GHEX = {A:"#c4f465",B:"#8fe388",C:"#e9e36a",D:"#ffbd4a",E:"#ff8a4c",F:"#ff5a5a"};
 const BANDS = [["A","≤10s"],["B","≤20s"],["C","≤35s"],["D","≤55s"],["E","≤80s"],["F",">80s"]];
 const grade = w => w <= 10 ? "A" : w <= 20 ? "B" : w <= 35 ? "C" : w <= 55 ? "D" : w <= 80 ? "E" : "F";
-const BKK_SPEED = 20.9;   // TomTom Traffic Index 2025, Bangkok rush hour
+const SPEED_REF = () => window.AREA?.speed_ref;   // e.g. TomTom: Bangkok rush hour 20.9 km/h
 const $ = id => document.getElementById(id);
 let live = false, running = false, plan = "current", period = "am", speed = 1;
 let snap = null, prev = null, snapAt = 0, gap = 500, prevV = new Map(), prevP = new Map(), metrics = null, rIdx = 0, rAcc = 0;
@@ -138,18 +190,29 @@ function seg(el, items, cur, fn) {
 }
 function drawControls() {
   seg($("plans"), PLANS, plan, setPlan); seg($("periods"), PERIODS, period, setPeriod);
+  const RW = window.AREA?.roadworks || [];
+  $("worksGroup").hidden = !RW.length;
+  if (RW.length) seg($("works"), [["none", "None"], ...RW.map(r => [r.name, r.label])], works, w => { works = w; drawControls(); renderBench(); renderKpis(); loadReplay(); });
   $("planNow").textContent = PLANS.find(p => p[0] === plan)[1].toUpperCase() + " LIGHTS";
   $("benchWhen").textContent = PERIODS.find(p => p[0] === period)[1].toUpperCase();
 }
 const api = u => fetch(u).then(r => r.json()).catch(() => null);
 function setPlan(p) { plan = p; drawControls(); renderBench(); renderKpis(); if (live) api(`/api/cmd?plan=${p}`); else loadReplay(); }
 function setPeriod(p) { period = p; drawControls(); renderBench(); renderKpis(); if (live) api(`/api/cmd?period=${p}`); }
+const rkey = () => works === "none" ? plan : `${works}_${plan}`;
 $("play").onclick = () => { running = !running; $("play").textContent = running ? "❚❚ Pause" : "▶ Start"; if (live) api(`/api/cmd?do=${running ? "start" : "pause"}`); if (running) setTimeout(analyse, 5000); };
 $("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $("spd").textContent = speed + "×"; if (live) api(`/api/cmd?speed=${speed}`); };
-document.addEventListener("keydown", e => { if (e.target.closest("input,button")) return; if (e.key === " ") { e.preventDefault(); $("play").click(); } });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input:not([type=checkbox])")) return;
+  if (drive?.on_road) {     // riding: arrows drive the bike
+    const k = { ArrowUp: "dv=5", ArrowDown: "dv=-5", ArrowLeft: "lane=-1", ArrowRight: "lane=1", b: "speed=0", B: "speed=0" }[e.key];
+    if (k) { e.preventDefault(); dapi(k); return; }
+  }
+  if (e.target.closest("button")) return;
+  if (e.key === " ") { e.preventDefault(); $("play").click(); } });
 
 // ---------- benchmark (recorded runs: every plan, same traffic) ----------
-function cmp(p) { return (window.COMPARE || {})[p]?.[period]; }
+function cmp(p) { return (works === "none" ? window.COMPARE : window.SCENARIOS?.[works])?.[p]?.[period]; }
 function chip(w) { const g = grade(w); return `<span class="chip"><b style="background:${GCOL[g]}">${g}</b><small>${Math.round(w)}s</small></span>`; }
 function renderBench() {
   const C = PLANS.map(([p]) => cmp(p));
@@ -158,6 +221,7 @@ function renderBench() {
   let h = "<tr><th>Junction</th>" + PLANS.map(([p, t], i) => `<th class="${p === plan ? "on" : ""}">${i === wi ? "🏆 " : ""}${t.toUpperCase()}</th>`).join("") + "</tr>";
   C[0].junctions.forEach((j, i) => { h += `<tr><td>${j.name}</td>` + C.map(c => `<td>${chip(c.junctions[i].wait_s)}</td>`).join("") + "</tr>"; });
   h += `<tr class="total"><td>Whole road</td>` + C.map(c => `<td>${chip(c.corridor_wait_s)}</td>`).join("") + "</tr>";
+  if (C[0].corridor_wait_sd != null) h += `<tr><td><small style="color:var(--muted)">spread (${C[0].runs || 3} runs)</small></td>` + C.map(c => `<td><small style="color:var(--muted);font-family:var(--mono)">±${Math.round(c.corridor_wait_sd)}s</small></td>`).join("") + "</tr>";
   $("btable").innerHTML = h;
   $("scale").innerHTML = BANDS.map(([g, s]) => `<div style="background:${GCOL[g]}">${g}<small>${s}</small></div>`).join("");
   const cur = C[0].corridor_wait_s; let bi = 0; C.forEach((c, i) => { if (c.corridor_wait_s < C[bi].corridor_wait_s) bi = i; });
@@ -169,11 +233,11 @@ function renderBench() {
 }
 function renderKpis() {
   const m = (live && metrics && metrics.minutes > .5) ? metrics : cmp(plan); if (!m) return;
-  const sp = m.avg_speed_kmh, d = Math.round(100 * (sp - BKK_SPEED) / BKK_SPEED);
+  const sp = m.avg_speed_kmh, ref = SPEED_REF(), d = ref ? Math.round(100 * (sp - ref.kmh) / ref.kmh) : 0;
   $("kpis").innerHTML = [
     ["WAIT PER CAR", `${Math.round(m.corridor_wait_s)}<small>s</small>`, `Grade <b>${grade(m.corridor_wait_s)}</b>`],
-    ["TRAFFIC SPEED", `${sp}<small>km/h</small>`, `Real Bangkok rush: 20.9 · <b>${d >= 0 ? "+" : ""}${d}%</b>`],
-    ["BUS SPEED", `${m.bus_speed_kmh}<small>km/h</small>`, "Buses on Phaya Thai"],
+    ["TRAFFIC SPEED", `${sp}<small>km/h</small>`, ref ? `${ref.label}: ${ref.kmh} · <b>${d >= 0 ? "+" : ""}${d}%</b>` : "No real-world speed to compare yet"],
+    ["BUS SPEED", m.bus_speed_kmh ? `${m.bus_speed_kmh}<small>km/h</small>` : "–", window.AREA?.bus_label || "Buses"],
     ["WAIT TO CROSS", `${Math.round(m.ped_wait_s)}<small>s</small>`, "People at crossings"],
   ].map(([k, v, s]) => `<div class="kpi"><span>${k}</span><strong>${v}</strong><i>${s}</i></div>`).join("");
 }
@@ -192,13 +256,21 @@ setInterval(() => { if (running) analyse(); }, 30000);
 
 // ---------- data ----------
 function loadReplay() {
-  if (window.REPLAY?.[plan]) { rIdx = 0; return; }
-  const s = document.createElement("script"); s.src = `data/replay_${plan}.js`; s.onload = () => rIdx = 0; document.body.appendChild(s);
+  if (window.REPLAY?.[rkey()]) { rIdx = 0; return; }
+  load(`${BASE}replay_${rkey()}.js`).then(() => rIdx = 0);
 }
 function setStatus(t, on) { $("statusText").textContent = t; $("status").classList.toggle("live", on); }
 async function boot() {
-  drawControls(); renderBench(); renderKpis(); fit();
-  let st = location.protocol.startsWith("http") ? await api("/api/state") : null;
+  await Promise.all([load(BASE + "street.js"), load(BASE + "compare.js"), load(BASE + "area.js")]);
+  const A = window.AREA;
+  if (A) {
+    $("areaTitle").innerHTML = `${A.title} <span>· ${A.place}</span>`; document.title = `Lumos · ${A.title}, ${A.place}`;
+    if (A.periods) PERIODS = A.periods.map(p => [p[0], p[1]]);
+    if (!PERIODS.find(p => p[0] === period)) period = PERIODS[0][0];
+    if (A.footer) $("footText").textContent = A.footer;
+  }
+  drawControls(); renderBench(); renderKpis(); fit(); requestAnimationFrame(frame);
+  let st = (location.protocol.startsWith("http") && !AREA_NAME) ? await api("/api/state") : null;
   for (let i = 0; i < 60 && st && st.mode === "starting" && !st.error; i++) { setStatus("STARTING SIMULATION", false); await new Promise(r => setTimeout(r, 1000)); st = await api("/api/state"); }
   if (st && st.mode === "live") {
     live = true; plan = st.plan; period = st.period; running = st.running; speed = st.speed; drawControls(); renderBench();
@@ -206,10 +278,52 @@ async function boot() {
     setInterval(async () => { const s = await api("/api/state"); if (!s || !s.snap) return;
       if (!snap || s.snap.t !== snap.t) { prev = snap; snap = s.snap; snapAt = performance.now(); gap = 500;
         prevV = new Map((prev?.v || []).map(v => [v[5], v])); prevP = new Map((prev?.p || []).map(p => [p[3], p])); }
-      metrics = s.metrics;
+      metrics = s.metrics; drive = s.drive;
+      if (s.drive_routes && !routesSeen) setupDrive(s.drive_routes);
       if (s.running !== running) { running = s.running; $("play").textContent = running ? "❚❚ Pause" : "▶ Start"; } }, 120);
-    setInterval(renderKpis, 1000);
-  } else { setStatus("RECORDED RUN", false); loadReplay(); }
+    setInterval(renderKpis, 1000); setInterval(renderDrive, 250);
+  } else { setStatus("RECORDED RUN", false); loadReplay(); $("dgrid").hidden = true; $("dstatic").hidden = false; if (AREA_NAME) $("drivePanel").hidden = true; }
+}
+
+// ---------- ride it yourself (live server only) ----------
+let drive = null, said = "", droute = null, routesSeen = null, tiltOn = false, tiltSent = 0, tiltLane = 0, wasRiding = false;
+const dapi = q => api("/api/drive?" + q);
+function setupDrive(routes) {
+  routesSeen = routes; const items = Object.entries(routes); if (!droute || !routes[droute]) droute = items[0]?.[0];
+  seg($("droutes"), items, droute, k => { droute = k; setupDrive(routes); });
+}
+$("dgo").onclick = () => { if (!droute) return; said = ""; $("dsum").textContent = ""; dapi(`do=start&route=${droute}`);
+  running = true; $("play").textContent = "❚❚ Pause"; if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+$("dslow").onclick = () => dapi("dv=-5"); $("dfast").onclick = () => dapi("dv=5"); $("dbrake").onclick = () => dapi("speed=0");
+$("dleft").onclick = () => dapi("lane=-1"); $("dright").onclick = () => dapi("lane=1");
+$("ddebrief").onclick = async () => { $("dsum").textContent = "Writing your debrief…"; const r = await api("/api/debrief?ai=1");
+  $("dsum").textContent = r?.summary || (r?.faults?.length ? "" : "No faults recorded."); };
+$("dtilt").onclick = async () => {
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") { try { if (await D.requestPermission() !== "granted") return; } catch { return; } }
+  tiltOn = !tiltOn; $("dtilt").textContent = tiltOn ? "Tilt on: lean forward to speed up" : "Use phone tilt"; };
+addEventListener("deviceorientation", e => {
+  if (!tiltOn || !drive?.on_road || e.beta == null) return; const now = performance.now();
+  const v = Math.max(0, Math.min(90, Math.round((60 - e.beta) * 2 / 5) * 5));     // phone upright = stop, leaned forward = faster
+  if (now - tiltSent > 300 && v !== drive.target_kmh) { tiltSent = now; dapi(`speed=${v}`); }
+  if (Math.abs(e.gamma) > 28 && now - tiltLane > 1500) { tiltLane = now; dapi(`lane=${e.gamma > 0 ? 1 : -1}`); } });
+function renderDrive() {
+  const d = drive;
+  $("dspd").textContent = d?.on_road ? d.speed_kmh : "–"; $("dspd").classList.toggle("over", !!(d?.on_road && d.speed_kmh > d.limit_kmh));
+  $("dlim").textContent = d ? `aim ${d.target_kmh} · limit ${d.limit_kmh}` : "";
+  const L = d?.light, ls = L ? L.state.toLowerCase() : "";
+  $("dlight").innerHTML = L ? `<i class="lamp ${ls === "y" ? "y" : ls === "r" ? "r" : "g"}"></i>${L.junction} · ${L.dist} m` : "";
+  $("dsay").textContent = d ? d.msg : "Pick a route and press Ride.";
+  if (d && $("dvoice").checked && d.say && d.say !== said && "speechSynthesis" in window) {
+    said = d.say; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.msg); u.rate = 1.05; speechSynthesis.speak(u); }
+  const left = d ? d.points_left : 12;
+  $("dpts").innerHTML = Array.from({ length: 12 }, (_, i) => `<i class="${i < left ? "" : "lost"}"></i>`).join("");
+  $("dptsl").innerHTML = d ? (d.suspended ? "<b>All 12 points gone: 90-day suspension</b>" : `<b>${left}</b> of 12 licence points left · fines up to <b>฿${d.fines_up_to_baht.toLocaleString()}</b>`) : "12 licence points";
+  $("dlist").innerHTML = (d?.faults || []).map(f => `<li><b>${f.time.slice(0, 5)}</b> ${f.rule}<span>${f.junction || "on the road"} · ${f.speed_kmh} km/h${f.light ? " · light " + f.light : ""}</span>` +
+    `<em>up to ฿${f.fine_baht.toLocaleString()}${f.points ? " · −" + f.points + (f.points > 1 ? " points" : " point") : ""}</em><small>${f.law}</small></li>`).join("");
+  $("dgo").textContent = d?.on_road ? "Restart ride" : "Ride";
+  if (d?.on_road && !wasRiding) view.s = Math.max(view.s, 2.5);       // zoom in when the ride starts
+  wasRiding = !!d?.on_road;
 }
 
 // ---------- map ----------
@@ -226,11 +340,16 @@ cv.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.prev
 let drag = null; cv.addEventListener("mousedown", e => drag = [e.clientX, e.clientY]); addEventListener("mouseup", () => drag = null);
 addEventListener("mousemove", e => { if (!drag) return; view.x -= (e.clientX - drag[0]) * devicePixelRatio / view.s; view.y += (e.clientY - drag[1]) * devicePixelRatio / view.s; drag = [e.clientX, e.clientY]; });
 cv.addEventListener("dblclick", fit);
-const VC = { m:"#ffbd4a", c:"#e4ece8", t:"#ff7aa8", b:"#6ac7ff", y:"#ff4fd8" };
-const VS = { m:[2.2,.9], c:[4.6,1.9], t:[4.7,1.9], b:[11.5,2.6], y:[2.2,.9] };
+const VC = { m:"#ffbd4a", c:"#e4ece8", t:"#ff7aa8", b:"#6ac7ff", y:"#ff4fd8", v:"#b9c4c1", h:"#9a8cff" };
+const VS = { m:[2.2,.9], c:[4.6,1.9], t:[4.7,1.9], b:[11.5,2.6], y:[2.2,.9], v:[5.5,2], h:[12,2.5] };
 function line(pts) { cx.beginPath(); pts.forEach(([x, y], i) => { const [a, b] = S(x, y); i ? cx.lineTo(a, b) : cx.moveTo(a, b); }); }
 function draw() {
   cx.fillStyle = "#101618"; cx.fillRect(0, 0, W, H);
+  if (!window.STREET) return;
+  if (live && drive?.on_road && $("dfollow").checked && snap) {
+    const me = snap.v.find(v => v[5] === drive.id), p = me && prevV.get(me[5]);
+    if (me) { const a = Math.min(1, (performance.now() - snapAt) / gap); view.x = p ? p[0] + (me[0] - p[0]) * a : me[0]; view.y = p ? p[1] + (me[1] - p[1]) * a : me[1]; }
+  }
   // junction areas
   cx.fillStyle = "#3a4448"; for (const n of STREET.nodes) { line(n); cx.closePath(); cx.fill(); }
   // roads, sidewalks, crossings
@@ -241,10 +360,12 @@ function draw() {
     else cx.strokeStyle = k === "walk" ? "#323c3f" : "#3a4448";
     cx.stroke(); cx.setLineDash([]);
   }
+  // road works: closed lanes in orange
+  const RWsel = (window.AREA?.roadworks || []).find(r => r.name === works);
+  if (RWsel) for (const pts of RWsel.shapes) { line(pts); cx.lineWidth = Math.max(3, 3.2 * view.s); cx.strokeStyle = "#ff8a4c"; cx.setLineDash([1.5 * view.s, 1 * view.s]); cx.stroke(); cx.setLineDash([]); }
   // street names
   cx.font = `600 ${Math.max(11, 12 * devicePixelRatio)}px Manrope, sans-serif`; cx.fillStyle = "#7f8d8c"; cx.textAlign = "center";
   for (const [n, x, y] of STREET.labels) { const [a, b] = S(x, y); cx.fillText(n.toUpperCase(), a, b - 14 * devicePixelRatio); }
-  const R = live ? null : window.REPLAY?.[plan];
   const al = live ? Math.min(1, (performance.now() - snapAt) / gap) : (running ? Math.min(1, rAcc / .5) : 1);
   if (snap) {
     for (const v of snap.v) {
@@ -254,6 +375,7 @@ function draw() {
       const [a, b] = S(x - Math.sin(rad) * L0 / 2, y - Math.cos(rad) * L0 / 2);
       cx.save(); cx.translate(a, b); cx.rotate(rad - Math.PI / 2); cx.fillStyle = stopped ? "#ff5a5a" : (VC[k] || VC.c);
       cx.fillRect(-L / 2, -Wd / 2, L, Wd); cx.restore();
+      if (k === "y") { cx.beginPath(); cx.arc(a, b, Math.max(10, 4 * view.s), 0, 7); cx.strokeStyle = "#ff4fd8"; cx.lineWidth = 2 * devicePixelRatio; cx.stroke(); }
     }
     for (const pp of snap.p) { let [x, y, w, id] = pp; const q = prevP.get(id); if (q) { x = q[0] + (x - q[0]) * al; y = q[1] + (y - q[1]) * al; }
       const [a, b] = S(x, y); cx.beginPath(); cx.arc(a, b, Math.max(2, .45 * view.s), 0, 7); cx.fillStyle = w ? "#ffbd4a" : "#8fe388"; cx.fill(); }
@@ -270,17 +392,18 @@ function draw() {
     cx.fillStyle = "#9fabad"; cx.font = `${11 * devicePixelRatio}px 'DM Mono', monospace`; cx.fillText(j ? `${Math.round(j.wait_s)}s wait` : "", bx + r * 1.9, by + r * 1.25);
     cx.textBaseline = "alphabetic";
   });
-  if (snap) { const t = 7 * 3600 + (snap.t % 7200); $("clock").textContent = `${String(Math.floor(t / 3600) % 24).padStart(2, "0")}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}`; }
+  if (snap) { const c0 = (periodClock()[period] || "07:00").split(":"), t = (+c0[0]) * 3600 + (+c0[1]) * 60 + (snap.t % 7200); $("clock").textContent = `${String(Math.floor(t / 3600) % 24).padStart(2, "0")}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}`; }
 }
+function periodClock() { return Object.fromEntries((window.AREA?.periods || [["am", "", "07:00"], ["day", "", "09:00"], ["pm", "", "17:00"]]).map(p => [p[0], p[2]])); }
 let last = performance.now();
 function frame(now) {
   const dt = (now - last) / 1000; last = now;
-  if (!live) { const R = window.REPLAY?.[plan];
+  if (!live) { const R = window.REPLAY?.[rkey()];
     if (R) { if (running) { rAcc += dt * speed; while (rAcc >= .5) { rAcc -= .5; rIdx = (rIdx + 1) % R.length; } }
       if (snap !== R[rIdx]) { prev = rIdx ? R[rIdx - 1] : null; snap = R[rIdx]; prevV = new Map((prev?.v || []).map(v => [v[5], v])); prevP = new Map((prev?.p || []).map(p => [p[3], p])); } } }
   draw(); requestAnimationFrame(frame);
 }
-boot(); requestAnimationFrame(frame);
+boot();
 </script>
 </body>
 </html>
