@@ -198,5 +198,5 @@ First test case: road works near Heathrow, for example on the A4 Bath Road along
 | Where | What | Notes |
 |---|---|---|
 | GitHub Pages | Recorded version, always on: https://kweeyo09.github.io/sumo-playground/ | |
-| Render free | https://lumos-phaya-thai.onrender.com | 0.1 CPU, so slow. Sleeps after 15 minutes. Auto-deploys every commit on `main` (service `lumos-phaya-thai`, Frankfurt). |
+| Render free | https://lumos-phaya-thai.onrender.com | 0.1 CPU, so slow. Sleeps after 15 minutes. Deploys `main` (service `lumos-phaya-thai`, Frankfurt). Auto-deploy is switched on but the GitHub trigger doesn't fire: after pushing `main`, trigger a deploy by hand. |
 | Laptop + Cloudflare Tunnel | Fast and free: the best way to demo live | Built: run `lumos/start_public.bat` (needs `cloudflared`: `winget install --id Cloudflare.cloudflared`). It starts `server.py`, opens a quick tunnel and prints the trycloudflare.com link. The link changes every run. |
